@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { STORIES } from '@/lib/data/home';
-import Reveal from '@/components/common/Reveal';
+import Reveal from '@/components/ui/Reveal';
 
 // Zig-zag story: photo and ivory text panel side by side, alternating sides.
 export default function ZigZagStory() {

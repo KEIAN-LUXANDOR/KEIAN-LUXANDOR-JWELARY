@@ -1,5 +1,5 @@
 import { BENEFITS } from '@/lib/data/home';
-import Reveal from '@/components/common/Reveal';
+import Reveal from '@/components/ui/Reveal';
 
 // Simple gold line icons drawn for Keian.
 const ICONS = {
@@ -34,7 +34,7 @@ const ICONS = {
   ),
 };
 
-// Benefits strip: a thin gold line above each benefit, left-aligned text.
+// Benefits strip: centred items with thin dividers (styles at the end of home.css).
 export default function Benefits() {
   return (
     <section className="benefits" aria-label="Our services">

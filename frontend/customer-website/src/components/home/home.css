@@ -35,7 +35,7 @@
     color: #fff;
     padding-block: 0 clamp(48px, 7vh, 90px);
   }
-  .hero__content h1 { max-width: none; font-size: clamp(2.6rem, 1.8rem + 2.6vw, 4.4rem); }
+  .hero__content h1 { max-width: none; font-size: clamp(1.8rem, 1.25rem + 1vw, 2.2rem); }
   .hero__content .btn { background: var(--c-bg); color: var(--c-ink); border-color: var(--c-bg); min-width: 220px; }
   .hero__content .btn:hover { background: transparent; color: #fff; }
 }
@@ -50,7 +50,7 @@
       rgba(0, 0, 0, 0.2) 62%, rgba(0, 0, 0, 0.62) 100%);
   }
   .hero__content { gap: 14px; padding-block: 0 44px; }
-  .hero__content h1 { font-size: clamp(1.9rem, 9.2vw, 2.9rem); white-space: nowrap; }   /* one line on every phone */
+  .hero__content h1 { font-size: clamp(1.6rem, 7.5vw, 2.2rem); white-space: nowrap; }   /* one line on every phone */
   .hero__content .btn { min-width: 200px; }
 }
 
@@ -143,8 +143,8 @@
   padding: clamp(36px, 4vw, 64px);
   text-align: center;
 }
-.campaign__copy h2 { font-size: clamp(2.2rem, 1.5rem + 1.6vw, 3.2rem); }
-.campaign__copy p { max-width: 480px; font-size: 1.1rem; color: var(--c-ink-soft); line-height: 1.75; }
+.campaign__copy h2 { font-size: clamp(1.6rem, 1.3rem + 0.6vw, 2rem); }
+.campaign__copy p { max-width: 480px; font-size: 1rem; color: var(--c-ink-soft); line-height: 1.75; }
 .campaign__link {
   margin-top: 18px;
   padding-bottom: 5px;
@@ -183,7 +183,7 @@
   text-align: center;
 }
 .zigzag__eyebrow { font-size: var(--fs-xs); letter-spacing: 0.2em; text-transform: uppercase; color: var(--c-muted); }
-.zigzag__copy h2 { font-size: clamp(1.7rem, 1.3rem + 0.6vw, 1.9rem); }
+.zigzag__copy h2 { font-size: clamp(1.35rem, 1.15rem + 0.4vw, 1.5rem); }
 .zigzag__divider { display: flex; align-items: center; gap: 12px; color: var(--c-gold); }
 .zigzag__divider::before, .zigzag__divider::after { content: ''; width: 64px; height: 1px; background: currentColor; opacity: 0.6; }
 .zigzag__divider svg { width: 15px; height: 15px; }
@@ -219,8 +219,8 @@
 @media (min-width: 1024px) {
   .campaign { max-width: 1200px; margin: 32px auto; padding: 0 24px; }
   .campaign__media { margin: 0; height: 470px; }          /* Balanced: smaller poster */
-  .campaign__copy h2 { font-size: 2.4rem; }
-  .campaign__copy p { font-size: 1rem; }
+  .campaign__copy h2 { font-size: 1.9rem; }
+  .campaign__copy p { font-size: 0.95rem; }
 }
 @media (max-width: 1023px) {
   .section.categories { padding-block: 56px 32px; }
@@ -255,8 +255,8 @@
     grid-template-columns: 1fr auto;
   }
   .campaign__media { height: 520px; margin: 0; }
-  .campaign__copy h2 { font-size: 3rem; }
-  .campaign__copy p { font-size: 1.1rem; }
+  .campaign__copy h2 { font-size: 2rem; }
+  .campaign__copy p { font-size: 1rem; }
 }
 @media (max-width: 1023px) {
   .campaign { margin: 32px 0; padding: 24px 16px 8px; }
@@ -266,7 +266,7 @@
   .zigzag__row, .zigzag__row.is-reversed { grid-template-columns: 1fr; min-height: 0; }
 }
 
-/* ── Our Craft (arch photo beside the text) ── */
+/* ── Our Craft (square photo/video frame beside the text) ── */
 .craft {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -276,23 +276,22 @@
   margin: 24px auto 96px;
   padding: 0 24px;
 }
-.craft__arch {
+.craft__frame {
   justify-self: end;
   width: min(100%, 560px);
-  aspect-ratio: 7 / 8;
-  border-radius: 999px 999px 0 0;     /* soft arch on top */
+  aspect-ratio: 1 / 1;                /* clean square, sharp corners */
   overflow: hidden;
   border: 1px solid var(--c-hairline);
 }
-.craft__arch img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease); }
-.craft:hover .craft__arch img { transform: scale(1.03); }
+.craft__frame img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease); }
+.craft:hover .craft__frame img { transform: scale(1.03); }
 .craft__copy { display: grid; justify-items: start; gap: 20px; max-width: 520px; }
 .craft__eyebrow { font-size: var(--fs-xs); letter-spacing: 0.22em; text-transform: uppercase; color: var(--c-muted); }
-.craft__copy h2 { font-size: clamp(2.2rem, 1.5rem + 1.6vw, 3.2rem); line-height: 1.15; }
+.craft__copy h2 { font-size: clamp(1.6rem, 1.3rem + 0.6vw, 2rem); line-height: 1.15; }
 .craft__divider { display: flex; align-items: center; gap: 12px; color: var(--c-gold); }
 .craft__divider::before, .craft__divider::after { content: ''; width: 60px; height: 1px; background: currentColor; opacity: 0.6; }
 .craft__divider svg { width: 15px; height: 15px; }
-.craft__copy p { color: var(--c-ink-soft); line-height: 1.75; font-size: 1.05rem; }
+.craft__copy p { color: var(--c-ink-soft); line-height: 1.75; font-size: 0.98rem; }
 .craft__btn {
   margin-top: 6px;
   padding: 15px 40px;
@@ -307,7 +306,7 @@
 .craft__btn:hover { background: var(--c-main); color: #fff; }
 @media (max-width: 767px) {
   .craft { grid-template-columns: 1fr; gap: 32px; margin: 16px auto 64px; padding: 0 20px; }
-  .craft__arch { justify-self: center; width: min(100%, 420px); }
+  .craft__frame { justify-self: center; width: min(100%, 420px); }
   .craft__copy { justify-items: center; text-align: center; margin: 0 auto; }
 }
 
@@ -326,24 +325,20 @@
   .benefits__list { grid-template-columns: 1fr; row-gap: 28px; }
 }
 
-/* ── Home sections take turns: ivory and sand (no lines between) ──
-   Each band fills the full screen width. Change the colours in variables.css
-   (--c-bg and --c-sand). */
-.section.categories, .zigzag, .benefits {
-  background: var(--c-white);
-  box-shadow: 0 0 0 100vmax var(--c-white);
-  clip-path: inset(0 -100vmax);
-}
-.campaign, .craft {
-  background: var(--c-sand);
-  box-shadow: 0 0 0 100vmax var(--c-sand);
+/* ── Colour rule for the home page ──
+   Every section background is Ivory (--c-bg). Sand (--c-sand) is used ONLY
+   behind pictures: the "Unmistakably Her" poster panel and the "Made by Hand"
+   video frame. Each band fills the full screen width. */
+.section.categories, .zigzag, .benefits, .campaign, .craft {
+  background: var(--c-bg);
+  box-shadow: 0 0 0 100vmax var(--c-bg);
   clip-path: inset(0 -100vmax);
 }
 .campaign { border-block: 0; }
 .zigzag__copy,
 .zigzag__row:not(.is-reversed) .zigzag__copy,
 .zigzag__row.is-reversed .zigzag__copy { border: 0; }
-.craft__arch { border: 0; }
+.craft__frame { border: 0; }
 
 /* Spacing inside each band (bands sit right next to each other) */
 .section.categories { margin: 0; padding-block: 64px; }
@@ -356,6 +351,91 @@
   .zigzag__row.is-reversed .zigzag__copy { border: 0; }
 }
 
-/* Ring video in the "Made by Hand" arch: its white background blends into ivory */
-.craft__arch:has(video) { background: var(--c-bg); }
-.craft__arch video { width: 100%; height: 100%; display: block; object-fit: contain; mix-blend-mode: multiply; }
+/* Ring video in the "Made by Hand" square frame: sand picture area; the video's white
+   background blends into the sand (multiply) */
+.craft__frame { background: var(--c-sand); }
+.craft__frame video { width: 100%; height: 100%; display: block; object-fit: contain; mix-blend-mode: multiply; }
+
+/* ── "Unmistakably Her": ivory text side, sand picture panel ── */
+.campaign__visual {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  background: var(--c-sand);
+  padding: clamp(28px, 3.5vw, 56px);
+}
+@media (max-width: 1023px) {
+  .campaign { padding: 0; margin: 0; }
+  .campaign__visual { order: -1; padding: 28px 20px; }   /* poster on top on phones */
+  .campaign__visual .campaign__media { width: 100%; max-width: 440px; }
+}
+
+/* Promise Ring / Tennis Bracelet: taller rows on tablet and desktop so the portrait
+   photos show most of the jewelry instead of a thin landscape strip */
+@media (min-width: 768px) {
+  .zigzag__row, .zigzag__row.is-reversed { min-height: 360px; }
+}
+
+/* ── Compact sizing (home page): smaller text, image boxes and spacing ──────────
+   "Unmistakably Her", Promise Ring / Tennis Bracelet, "Made by Hand", benefits strip */
+.campaign__copy p { font-size: 0.92rem; }
+.zigzag { padding-block: 40px; gap: 20px; }
+.zigzag__copy { gap: 4px; }
+.zigzag__copy p { font-size: 0.9rem; line-height: 1.7; max-width: 400px; }
+.zigzag__eyebrow { font-size: 0.68rem; }
+.zigzag__link { font-size: 0.74rem; }
+.craft { padding-block: 56px; gap: clamp(40px, 5vw, 80px); }
+.craft__frame { width: min(100%, 440px); }
+.craft__copy { gap: 16px; max-width: 480px; }
+.craft__eyebrow { font-size: 0.68rem; }
+.craft__copy p { font-size: 0.92rem; }
+.craft__btn { padding: 12px 30px; font-size: 0.72rem; }
+.benefits { padding-block: 44px; }
+.benefits__item { gap: 8px; padding-top: 18px; }
+.benefits__icon { width: 24px; height: 24px; }
+.benefits__title { font-size: 0.74rem; letter-spacing: 0.14em; }
+.benefits__text { font-size: 0.875rem; line-height: 1.6; }
+@media (min-width: 1024px) {
+  .campaign { padding-block: 40px; }
+  .campaign__media { height: 400px; }
+  .campaign__visual { padding: clamp(24px, 2.5vw, 40px); }
+}
+@media (max-width: 767px) {
+  .campaign__visual .campaign__media { max-width: 280px; }   /* "Unmistakably Her" picture: smaller on phones */
+}
+
+/* ── Benefits strip: simple & premium ──────────────────────────────
+   One hairline above and below, centred items, thin dividers between them,
+   small icons, serif titles in normal case, quiet grey descriptions. */
+.benefits { padding-block: 0; }
+.benefits__list {
+  gap: 0;
+  border-block: 1px solid var(--c-line);
+  padding-block: 36px;
+}
+.benefits__item {
+  border-top: 0;
+  padding: 4px 24px;
+  justify-items: center;
+  text-align: center;
+  gap: 6px;
+}
+.benefits__item + .benefits__item { border-left: 1px solid var(--c-line); }
+.benefits__icon { width: 22px; height: 22px; stroke-width: 1; margin-bottom: 6px; }
+.benefits__title {
+  font-family: 'Ibarra Real Nova', Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+.benefits__text { font-size: 0.82rem; color: var(--c-muted); max-width: 240px; line-height: 1.6; }
+@media (max-width: 1023px) {          /* 2 per row */
+  .benefits__list { row-gap: 28px; }
+  .benefits__item:nth-child(odd) { border-left: 0; }
+}
+@media (max-width: 767px) {           /* 1 per row, hairline between */
+  .benefits__list { padding-block: 8px; row-gap: 0; }
+  .benefits__item { border-left: 0 !important; padding: 22px 8px; }
+  .benefits__item + .benefits__item { border-top: 1px solid var(--c-line); }
+}

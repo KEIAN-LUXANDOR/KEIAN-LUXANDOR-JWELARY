@@ -2,8 +2,8 @@
 // Main navigation / mega-menu data.
 // Structure: menu → columns → links, plus an optional feature card.
 // ─────────────────────────────────────────────────────────────
-import type { NavLinkItem, NavMenu, UtilityLink } from '@/types/common';
-import { collectionHref } from '@/features/categories/utils/categoryConfig';
+import type { NavLinkItem, NavMenu, UtilityLink } from '@/lib/types/common';
+import { collectionHref } from '@/components/catalog/categoryConfig';
 
 const c = (slug: string): string => collectionHref(slug);
 const l = (label: string, slug: string, extra: Partial<NavLinkItem> = {}): NavLinkItem => ({ label, to: c(slug), ...extra });
@@ -88,6 +88,31 @@ export const NAV_MENUS: NavMenu[] = [
     feature: { title: 'Everyday Brilliance', cta: 'Shop New Arrivals', to: c('new-arrivals'), tone: 'gold' },
   },
   {
+    id: 'bead-strands',
+    label: 'Bead Strands',
+    to: c('bead-strands'),
+    columns: [
+      {
+        title: 'Shop by Color',
+        links: [
+          l('Black Diamond Strands', 'black-diamond-strands'),
+          l('White Diamond Strands', 'white-diamond-strands'),
+          l('Shop All Bead Strands', 'bead-strands', { strong: true }),
+        ],
+      },
+      {
+        title: 'Shop by Shape',
+        links: [
+          l('Rondelle', 'bead-strands-rondelle', { shape: 'bead-rondelle' }),
+          l('Round', 'bead-strands-round', { shape: 'bead-round' }),
+          l('Faceted', 'bead-strands-faceted', { shape: 'bead-faceted' }),
+        ],
+      },
+    ],
+    explore: l('Explore All Bead Strands', 'bead-strands'),
+    feature: { title: 'Black & White Diamond Strands', cta: 'Shop All Bead Strands', to: c('bead-strands'), tone: 'cream', image: '/images/mala-black.webp' },
+  },
+  {
     id: 'signature',
     label: 'Signature',
     to: c('signature'),
@@ -150,7 +175,7 @@ export const NAV_MENUS: NavMenu[] = [
       },
     ],
     explore: l('Explore Engagement Rings', 'engagement-rings'),
-    feature: { title: 'Find Your Ring, Together', cta: 'Talk to a Keian Expert', to: '/contact-us', tone: 'blush' },
+    feature: { title: 'Find Your Ring, Together', cta: 'Talk to a Keian Expert', to: '/contact', tone: 'blush' },
   },
   {
     id: 'wedding',
@@ -280,14 +305,14 @@ export const NAV_MENUS: NavMenu[] = [
   {
     id: 'about',
     label: 'About Us',
-    to: '/about-us',
+    to: '/about',
     columns: [
       {
         title: 'Keian Luxandor',
         links: [
-          { label: 'Our Story', to: '/about-us' },
+          { label: 'Our Story', to: '/about' },
           { label: 'Our Promise', to: '/our-values' },
-          { label: 'Craftsmanship', to: '/about-us#craft' },
+          { label: 'Craftsmanship', to: '/about#craft' },
         ],
       },
       {
@@ -295,7 +320,7 @@ export const NAV_MENUS: NavMenu[] = [
         links: [
           { label: 'Shipping & Returns', to: '/our-values#returns' },
           { label: 'Warranty & Care', to: '/our-values#warranty' },
-          { label: 'Contact Us', to: '/contact-us' },
+          { label: 'Contact Us', to: '/contact' },
           { label: 'Find a Store', to: '/store-locator' },
         ],
       },
@@ -307,11 +332,11 @@ export const NAV_MENUS: NavMenu[] = [
         ],
       },
     ],
-    feature: { title: 'Made by Hand, Made to Last', cta: 'Read Our Story', to: '/about-us', tone: 'cream' },
+    feature: { title: 'Made by Hand, Made to Last', cta: 'Read Our Story', to: '/about', tone: 'cream' },
   },
 ];
 
 export const UTILITY_LINKS: UtilityLink[] = [
   { label: 'Find a Store', to: '/store-locator', icon: 'pin' },
-  { label: 'Contact Us', to: '/contact-us', icon: 'phone' },
+  { label: 'Contact Us', to: '/contact', icon: 'phone' },
 ];

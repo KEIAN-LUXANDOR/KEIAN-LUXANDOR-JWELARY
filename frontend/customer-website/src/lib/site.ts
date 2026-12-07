@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // Central brand / site configuration.
 // ─────────────────────────────────────────────────────────────
-import type { IconName } from '@/types/common';
+import type { IconName } from '@/lib/types/common';
 
 export const SITE = {
   name: 'Keian Luxandor',

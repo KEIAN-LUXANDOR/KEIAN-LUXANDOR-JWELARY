@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { CAMPAIGN } from '@/lib/data/home';
-import Media from '@/components/common/Media';
-import Reveal from '@/components/common/Reveal';
+import Media from '@/components/ui/Media';
+import Reveal from '@/components/ui/Reveal';
 
-// Split layout: short centred text on the left, large photo on the right.
+// Split layout: short centred text on ivory on the left, the poster on a sand panel on the right.
 export default function CampaignBanner() {
   return (
     <section className="campaign">
@@ -12,7 +12,9 @@ export default function CampaignBanner() {
         <p>{CAMPAIGN.text}</p>
         <Link href={CAMPAIGN.cta.to} className="campaign__link">{CAMPAIGN.cta.label}</Link>
       </Reveal>
-      <Media className="campaign__media" src={CAMPAIGN.image} tone={CAMPAIGN.tone} kind="necklace" alt={CAMPAIGN.title} ratio="auto" />
+      <div className="campaign__visual">
+        <Media className="campaign__media" src={CAMPAIGN.image} tone={CAMPAIGN.tone} kind="necklace" alt={CAMPAIGN.title} ratio="auto" />
+      </div>
     </section>
   );
 }

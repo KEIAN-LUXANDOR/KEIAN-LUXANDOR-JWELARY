@@ -43,3 +43,7 @@ next-env.d.ts
 
 # old Vite build folder (no longer used)
 /dist
+
+# test reports
+/test-results/
+/playwright-report/
