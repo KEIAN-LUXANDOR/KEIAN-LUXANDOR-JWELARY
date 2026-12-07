@@ -1,0 +1,26 @@
+/* Metal switcher shown on /diamond-gold, /diamond-silver, /diamond-rose, /diamond-white */
+.metal-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; padding-block: 22px 0; }
+.metal-nav__link {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: var(--fs-xs); letter-spacing: var(--tracking); text-transform: uppercase;
+  padding-bottom: 6px; border-bottom: 1px solid transparent; transition: border-color var(--dur);
+}
+.metal-nav__link:hover, .metal-nav__link.is-active { border-color: var(--c-ink); }
+.metal-nav__swatch { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+
+/* ── /categories page: tiles for every jewellery type and metal ── */
+.category-index { display: grid; gap: 28px; }
+.category-index__title { font-size: clamp(1.5rem, 2.4vw, 2rem); }
+.category-index__grid { list-style: none; margin: 0 0 32px; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
+.category-index__grid--metals { grid-template-columns: repeat(4, 1fr); }
+.category-index__item { display: grid; gap: 8px; color: inherit; text-decoration: none; }
+.category-index__item:hover .category-index__name { text-decoration: underline; text-underline-offset: 4px; }
+.category-index__name { font-size: 1.25rem; }
+.category-index__text { font-size: var(--fs-sm); }
+.category-index__metal { padding: 24px; background: var(--c-sand); }   /* Sand only behind the picture area */
+.category-index__swatch { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--c-line); }
+.category-index__swatch--gold { background: #d9b45a; }
+.category-index__swatch--rose { background: #e2a98f; }
+.category-index__swatch--white { background: #e4e4e4; }
+.category-index__swatch--silver { background: #c9ccd1; }
+@media (max-width: 1023px) { .category-index__grid, .category-index__grid--metals { grid-template-columns: repeat(2, 1fr); } }

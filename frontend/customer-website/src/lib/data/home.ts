@@ -1,9 +1,9 @@
 // ─────────────────────────────────────────────────────────────
 // Home page content. Every `image` field is optional — leave it empty to
 // show the styled placeholder, or use an image from the public folder
-// like '/banners/heroBanner.webp'.
+// like '/banners/hero-banner.webp'.
 // ─────────────────────────────────────────────────────────────
-import type { Tone } from '@/types/common';
+import type { Tone } from '@/lib/types/common';
 
 interface Cta {
   label: string;
@@ -14,7 +14,7 @@ export const HERO: { eyebrow: string; title: string; cta: Cta; image: string; to
   eyebrow: 'The Keian Signature Collection',
   title: 'Brilliance, Redefined',
   cta: { label: 'Shop Signature', to: '/collections/signature' },
-  image: '/banners/heroBanner.webp',
+  image: '/banners/hero-banner.webp',
   tone: 'gold',
 };
 
@@ -23,31 +23,31 @@ export const CATEGORIES: { label: string; to: string; tone: Tone; image?: string
     label: 'Earrings',
     to: '/earrings',
     tone: 'gold',
-    image: '/images/earring.webp',
+    image: '/images/earring-petal.webp',   // Petal Drop Earrings
   },
   {
     label: 'Rings',
     to: '/rings',
     tone: 'rose',
-    image: '/images/ring.webp',
+    image: '/images/ring-geometry.webp',   // "Where Gold Meets Geometry" ring
   },
   {
     label: 'Bracelets',
     to: '/bracelets',
     tone: 'silver',
-    image: '/images/bracelet.webp',
+    image: '/images/bracelet-marquise.webp',   // Marquise Flow Bracelet
   },
   {
     label: 'Pendants',
     to: '/pendants',
     tone: 'gold',
-    image: '/images/pendant.webp',
+    image: '/images/pendant-sol.webp',   // Sol Medallion
   },
   {
     label: 'Necklaces',
     to: '/necklaces',
     tone: 'cream',
-    image: '/images/necklace.webp',
+    image: '/images/necklace-main.webp',
   },
 ];
 
@@ -66,14 +66,14 @@ export const STORIES: { eyebrow: string; title: string; text: string; cta: Cta; 
     title: 'Promise Ring',
     text: 'A promise made in brilliance — lab-grown diamonds, set to be worn every day and treasured for a lifetime.',
     cta: { label: 'Shop Rings', to: '/rings' },
-    image: '/images/ring.webp',
+    image: '/images/story-promise-ring.webp',   // solitaire in the KEIAN box
   },
   {
     eyebrow: 'The Keian Signature',
     title: 'Tennis Bracelet',
     text: 'A continuous line of light around her wrist — effortless sparkle from day to night.',
     cta: { label: 'Shop Bracelets', to: '/bracelets' },
-    image: '/images/bracelet.webp',
+    image: '/images/story-marquise-bracelet.webp',   // Marquise Flow Bracelet
   },
 ];
 
@@ -90,7 +90,7 @@ export const CRAFT: {
   eyebrow: 'Our Craft',
   title: ['Made by Hand,', 'Made to Last'],
   text: 'From the first sketch to the final polish, every Keian Luxandor piece is shaped with care — lab-grown diamonds, finished to shine for a lifetime.',
-  cta: { label: 'Discover Our Story', to: '/about-us' },
+  cta: { label: 'Discover Our Story', to: '/about' },
   // Ring video in the arch (plays silently on repeat). Remove `video` to show `image` instead.
   video: '/videos/craft-ring.mp4',
   poster: '/videos/craft-ring.webp',

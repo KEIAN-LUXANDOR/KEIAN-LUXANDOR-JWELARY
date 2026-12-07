@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { HERO } from '@/lib/data/home';
-import Media from '@/components/common/Media';
+import Media from '@/components/ui/Media';
 
 export default function Hero() {
   return (

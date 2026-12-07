@@ -1,5 +1,5 @@
 // Sample partner stores — replace with your store-locator API.
-import type { StoreLocation } from '@/types/common';
+import type { StoreLocation } from '@/lib/types/common';
 
 export const STORES: StoreLocation[] = [
   { id: 1, name: 'Flagship Showroom', address: '45 W 47th Street', city: 'New York', state: 'NY', zip: '10036', phone: '(000) 000 0001', hours: 'Mon–Sat 10am–7pm', type: 'Flagship' },

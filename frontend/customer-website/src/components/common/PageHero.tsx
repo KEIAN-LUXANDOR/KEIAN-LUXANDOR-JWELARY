@@ -12,8 +12,9 @@ export default function PageHero({ title, text, crumbs = [] }: { title: string; 
       <div className="container">
         <nav className="breadcrumbs" aria-label="Breadcrumb">
           <Link href="/">Home</Link>
-          {crumbs.map((c) => (
-            <span key={c.label}>
+          {crumbs.map((c, i) => (
+            // index + label: stays unique even if two crumbs have the same name
+            <span key={`${i}-${c.label}`}>
               <span aria-hidden="true">/ </span>
               {c.to ? <Link href={c.to}>{c.label}</Link> : <span aria-current="page">{c.label}</span>}
             </span>

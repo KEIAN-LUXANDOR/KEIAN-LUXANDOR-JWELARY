@@ -1,0 +1,26 @@
+
+services:
+  db:
+    image: postgres:17
+    container_name: keian-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: keian_jewellery
+      POSTGRES_USER: keian
+      POSTGRES_PASSWORD: keian-dev-password
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - keian-db:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keian -d keian_jewellery"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  keian-db:

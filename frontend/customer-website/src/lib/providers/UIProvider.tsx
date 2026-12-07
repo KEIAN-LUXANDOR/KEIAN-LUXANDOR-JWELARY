@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { OverlayName } from '@/types/common';
+import type { OverlayName } from '@/lib/types/common';
 
 // Global UI state: which overlay is open (search, appointment, chat, mobile menu)
 // plus a lightweight toast message.

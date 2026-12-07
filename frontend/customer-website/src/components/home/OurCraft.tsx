@@ -3,9 +3,9 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { CRAFT } from '@/lib/data/home';
-import Reveal from '@/components/common/Reveal';
+import Reveal from '@/components/ui/Reveal';
 
-// "Our Craft" section: photo in a soft arch shape beside the text.
+// "Our Craft" section: photo or ring video in a clean square frame beside the text.
 // The video only starts loading when the section is about to come on screen,
 // so it does not slow down the top of the page.
 function CraftVideo() {
@@ -43,7 +43,7 @@ function CraftVideo() {
 export default function OurCraft() {
   return (
     <section className="craft">
-      <div className="craft__arch">
+      <div className="craft__frame">
         {CRAFT.video ? <CraftVideo /> : (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={CRAFT.image} alt={CRAFT.title.join(' ')} loading="lazy" />
