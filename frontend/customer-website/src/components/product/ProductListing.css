@@ -31,6 +31,7 @@
 .plp__empty { padding: 60px 0; text-align: center; }
 
 @media (max-width: 767px) {
+  .plp__layout { grid-template-columns: 1fr; }
   .plp__layout.is-filters-open { grid-template-columns: 1fr; }
   .plp__layout:not(.is-filters-open) .plp__filters { display: none; }
   .plp__filters { padding-bottom: 24px; border-bottom: 1px solid var(--c-line); margin-bottom: 24px; }

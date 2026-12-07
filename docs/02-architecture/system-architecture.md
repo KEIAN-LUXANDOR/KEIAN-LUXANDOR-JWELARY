@@ -15,7 +15,7 @@
                 │  every /api/... request is forwarded
                 ▼
  ┌──────────────────────────────┐
- │  Backend API                 │   Spring Boot (backend/)  — to build
+ │  Backend API                 │   Spring Boot (backend/)  — in progress
  │  /api/products, /api/orders… │   port 8080
  └──────────────┬───────────────┘
                 │
@@ -56,6 +56,6 @@
 
 - ✅ Website and admin panel
 - 🟡 Database tables designed
-- ⬜ Backend
+- 🟡 Backend (set up and connected to the database; products API in progress)
 - ⬜ Photo/video storage
 - ⬜ Azure hosting
