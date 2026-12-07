@@ -1,7 +1,7 @@
 # API documentation
 
-> **Last updated:** 3 Dec 2026 · Base address: `http://localhost:8080` (local) · All endpoints start with `/api`
-> **Status: no endpoint is built yet.** This is the list the website already expects. Mark each one ✅ when it works.
+> **Last updated:** 7 Dec 2026 · Base address: `http://localhost:8080` (local) · All endpoints start with `/api`
+> **Status: the 3 product endpoints work (7 Dec 2026).** Everything else is the list the website already expects. Mark each one ✅ when it works.
 
 ## General rules
 
@@ -13,33 +13,52 @@
 
 | Status | Method | Address | Returns |
 |---|---|---|---|
-| ⬜ | GET | `/api/products` | all active products |
-| ⬜ | GET | `/api/products?tag=rings` | products in a category or with a tag (`rings`, `yellow-gold`, `gifts`, `new-arrivals` …) |
-| ⬜ | GET | `/api/products/{id}` | one product, `404` if not found |
+| ✅ | GET | `/api/products` | all active products (`is_active = true`), in ID order |
+| 🟡 | GET | `/api/products?tag=rings` | ✅ category slugs (`rings`, `earrings`, `necklaces`, `bracelets`, `pendants`). ⬜ other tags (`yellow-gold`, `gifts`, `new-arrivals` …) — need a tags table |
+| ✅ | GET | `/api/products/{id}` | one active product; `404` if it doesn't exist or is archived |
 
-Product JSON the website reads (`frontend/customer-website/src/components/product/productTypes.ts`):
+Code: `backend/src/main/java/com/keianluxandor/backend/product/` — `ProductController` → `ProductService` → `ProductRepository`.
+
+Tested 7 Dec 2026: 53 products (IDs 1–53, total 5495423 INR); `?tag=pendants` → 4; `/api/products/999` → 404.
+
+Product JSON (real output of `GET /api/products/1`). Field names match the website's `ApiProduct` type (`frontend/customer-website/src/components/product/productTypes.ts`); fields the website doesn't know yet are ignored by it.
 
 ```json
 {
   "id": 1,
-  "sku": "KL-GOLD-002",
-  "name": "Yellow Gold Ring 002",
-  "type": "Ring",
-  "metal": "14K Yellow Gold",
-  "price": 1179,
-  "badge": "New",
-  "rating": 4.8,
-  "reviews": 12,
-  "description": "…",
+  "sku": "KL-PND-YG18-001",
+  "name": "18K Yellow Gold Diamond Pendant - 3.50 ct",
+  "type": "Pendant",
+  "metal": "18K Yellow Gold",
+  "price": 162374.00,
+  "currency": "INR",
+  "badge": null,
+  "rating": null,
+  "reviews": null,
+  "shortDescription": "A pendant crafted in 18K yellow gold, set with 20 diamonds totalling 3.50 ct.",
+  "description": "A pendant crafted in 18K yellow gold, set with 20 diamonds totalling 3.50 ct.",
   "tone": "gold",
-  "images": ["/images/ring.webp"],
-  "category": "rings",
-  "diamondShape": "Round",
-  "caratWeight": 0.5,
-  "diamondColor": "F",
-  "diamondClarity": "VS1"
+  "images": [],
+  "category": "pendants",
+  "caratWeight": 3.500,
+  "diamondPieces": 20,
+  "variants": [
+    { "id": 1, "metal": "18K Yellow Gold", "purity": "18K", "colour": "Yellow",
+      "grossWeight": 8.430, "netWeight": 7.730, "diamondPieces": 20,
+      "diamondWeight": 3.500, "price": 162374.00, "currency": "INR" }
+  ]
 }
 ```
+
+| Field | Comes from |
+|---|---|
+| `type` | category: rings → Ring, earrings → Earrings, pendants → Pendant, bracelets → Bracelet, necklaces → Necklace |
+| `metal` | purity + metal of the first variant; colour `Yellow-White` → "Two-Tone Gold" |
+| `price`, `currency` | first variant's `selling_price` and `currency`. **Still INR** — the shop sells in USD; how USD prices are set is to decide |
+| `description` | `products.description`, or the short description when that is empty |
+| `tone` | Yellow / Yellow-White → gold, Rose → rose, White or Silver → silver |
+| `images` | empty until photos are in Azure Blob Storage |
+| `badge`, `rating`, `reviews`, `diamondShape`, `diamondColor`, `diamondClarity` | not in the database yet (`null` / missing) |
 
 `tone` is one of `cream`, `gold`, `rose`, `silver`, `blush`.
 

@@ -1,6 +1,6 @@
 # Deployment guide
 
-> **Last updated:** 3 Dec 2026
+> **Last updated:** 7 Dec 2026
 
 ## A. Run everything on your PC
 
@@ -11,11 +11,11 @@ Needed once: Node.js, Docker Desktop, Spring Tool Suite (Java 21).
 | 1. Start database | `database/` | `docker compose up -d` |
 | 2. Create tables (first time) | `database/` | `Get-Content schema.sql \| docker compose exec -T db psql -U keian -d keian_jewellery` |
 | 3. Starting data (first time) | `database/` | `Get-Content seed-data.sql \| docker compose exec -T db psql -U keian -d keian_jewellery` |
-| 4. Start backend | STS | Run As › Spring Boot App (when built) |
+| 4. Start backend | STS | Right-click `BackendApplication.java` › Run As › Spring Boot App → http://localhost:8080 |
 | 5. Install website packages (first time) | `frontend/customer-website/` | `npm install` |
 | 6. Start website | `frontend/customer-website/` | `npm run dev` → http://localhost:5173 |
 
-Stop: `Ctrl + C` in the website terminal; `docker compose down` in `database/`.
+Stop: `Ctrl + C` in the website terminal; red ⏹ in the STS Console for the backend; `docker compose down` in `database/`.
 
 ## B. Deploy to Azure (planned)
 
