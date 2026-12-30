@@ -1,0 +1,32 @@
+import { TIMES } from '@/config/company';
+import { colorOf, optionFor, purityOf } from '@/lib/catalog/product';
+import type { Product } from '@/lib/types/product';
+
+/** The important numbers of a piece in a band across the page: carats, diamonds, metal, days to make it. Only what we know is shown. */
+export default function ProductNumbers({ product, metal, size }: { product: Product; metal: string; size: string | null }) {
+  const option = optionFor(product, metal, size);
+  const carats = option?.caratWeight ?? product.caratWeight;
+  const diamonds = option?.diamondPieces ?? product.diamondPieces;
+  const numbers = [
+    carats ? { value: `${carats.toFixed(2)} ct`, text: 'Total diamond weight' } : null,
+    diamonds ? { value: String(diamonds), text: 'Lab-grown diamonds' } : null,
+    metal ? { value: purityOf(metal), text: colorOf(metal), extra: option?.metalWeight ? `${option.metalWeight.toFixed(2)} g` : '' } : null,
+    { value: TIMES.making.match(/\d+/g)?.join('–') ?? '', text: 'Business days to make it' },
+  ].filter((n) => n !== null);
+
+  return (
+    <div className="pdp__numbers">
+      <ul className="container">
+        {numbers.map((n) => (
+          <li key={n.text}>
+            <strong dir="ltr">{n.value}</strong>
+            <span>
+              <span>{n.text}</span>
+              {'extra' in n && n.extra && <span dir="ltr"> · {n.extra}</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

@@ -1,3 +1,4 @@
+
 package com.keianluxandor.backend.product;
 
 import java.util.List;
@@ -6,14 +7,32 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-/** Reads products from the database. Spring writes the SQL from the method names. */
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
-	/** All active products, in ID order (1, 2, 3 ...), with their category and variants. */
-	@EntityGraph(attributePaths = { "category", "variants", "variants.metalType", "variants.purity" })
-	List<Product> findByActiveTrueOrderByIdAsc();
+    // Customer API: active products only, newest first
+    @EntityGraph(attributePaths = {
+        "category", "variants", "variants.metalType", "variants.purity"
+    })
+    List<Product> findByStatusOrderByIdDesc(String status);
 
-	/** One active product by its ID, or empty if it doesn't exist or is archived. */
-	@EntityGraph(attributePaths = { "category", "variants", "variants.metalType", "variants.purity" })
-	Optional<Product> findByIdAndActiveTrue(Long id);
+    // Customer API: one active product
+    @EntityGraph(attributePaths = {
+        "category", "variants", "variants.metalType", "variants.purity"
+    })
+    Optional<Product> findByIdAndStatus(Long id, String status);
+
+    // Admin API: all products, including drafts and archived products
+    @EntityGraph(attributePaths = {
+        "category", "variants", "variants.metalType", "variants.purity"
+    })
+    List<Product> findAllByOrderByIdAsc();
+
+    // Admin API: one product regardless of status
+    @EntityGraph(attributePaths = {
+        "category", "variants", "variants.metalType", "variants.purity"
+    })
+    Optional<Product> findWithDetailsById(Long id);
+
+    // Check whether a SKU is already used
+    boolean existsBySkuIgnoreCase(String sku);
 }

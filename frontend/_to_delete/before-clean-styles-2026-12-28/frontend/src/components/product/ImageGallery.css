@@ -1,0 +1,79 @@
+/* ── Product photos (22 Dec 2026), the way luxury jewellery sites show them ──
+   Computer: two photos per row, from the first row on (any number).
+   Phone: swipe, with small dots. Click a photo: full-screen viewer with zoom.
+   Square corners, our colours. See-through PNGs sit on light grey. */
+.pdp__gallery { min-width: 0; }
+.pdp__media { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--photo-gap); }
+.pdp__tile { position: relative; background: var(--c-photo); overflow: hidden; }
+/* an odd one left over at the end takes the full width, so there is never a gap */
+.pdp__tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.pdp__tile .media, .pdp__tile .media:has(> img) { background: var(--c-photo); }
+.pdp__tile .media img { object-fit: cover; }
+.pdp__tile-video { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; mix-blend-mode: multiply; } /* its white background becomes the grey of the photos */
+.pdp__tile-open { position: absolute; inset: 0; z-index: 1; cursor: zoom-in; display: flex; align-items: flex-end; justify-content: flex-start; padding: 16px; }
+.pdp__tile-open:focus-visible { outline: 1px solid var(--c-gold); outline-offset: -6px; }
+.pdp__tile-play {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+  background: color-mix(in srgb, var(--brand-white) 90%, transparent); color: var(--c-btn);
+  font-size: var(--fs-xs); font-weight: 500; letter-spacing: var(--tracking); text-transform: uppercase;
+}
+.pdp__tile .pcard__badge { z-index: 2; pointer-events: none; }
+.pdp__dots, .pdp__swipe-count { display: none; }
+/* Many photos: the first 8 show, the rest open with "View all" (computer only; phones swipe through all). */
+.pdp__media.is-collapsed .pdp__tile--extra { display: none; }
+.pdp__all {
+  display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: 10px; padding: 18px; color: var(--c-btn);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 9px;
+  font-size: var(--fs-xs); font-weight: 500; letter-spacing: var(--tracking); text-transform: uppercase; transition: text-decoration-color var(--dur);
+}
+.pdp__all:hover { text-decoration-color: var(--c-gold); }
+
+@media (max-width: 1023px) {
+  /* phones / tablets: swipe through the photos */
+  .pdp__media {
+    display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin-inline: calc(var(--gutter, 20px) * -1);
+  }
+  .pdp__media::-webkit-scrollbar { display: none; }
+  .pdp__tile { flex: 0 0 100%; scroll-snap-align: center; }
+  .pdp__media.is-collapsed .pdp__tile--extra { display: block; }
+  .pdp__all { display: none; }
+  .pdp__swipe-count { display: block; text-align: center; margin-top: 14px; font-size: var(--fs-xs); letter-spacing: var(--tracking); color: var(--c-text-soft); }
+  .pdp__dots { display: flex; justify-content: center; margin-top: 4px; }
+  /* The dot is small, the area to tap is not. */
+  .pdp__dots button { width: 30px; height: 44px; display: grid; place-items: center; }
+  .pdp__dots button::before { content: ''; width: 16px; height: 1px; background: var(--c-muted); transition: background var(--dur), width var(--dur); }
+  .pdp__dots button.is-active::before { width: 28px; height: 2px; background: var(--c-btn); }
+}
+
+/* ── Full-screen viewer ── */
+.pdp-viewer { position: fixed; inset: 0; z-index: 1000; background: var(--c-bg); display: grid; grid-template-rows: auto 1fr auto; animation: pdp-fade 0.3s var(--ease); }
+@keyframes pdp-fade { from { opacity: 0; } to { opacity: 1; } }
+.pdp-viewer__top { display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; }
+.pdp-viewer__count { font-size: var(--fs-xs); letter-spacing: var(--tracking); color: var(--c-text-soft); }
+.pdp-viewer__close { width: 44px; height: 44px; display: grid; place-items: center; color: var(--c-btn); transition: color var(--dur); }
+.pdp-viewer__close:hover { color: var(--c-gold-text); }
+.pdp-viewer__stage { position: relative; justify-self: center; align-self: center; width: min(86vh, 92vw); max-height: 100%; aspect-ratio: 1 / 1; overflow: hidden; background: var(--c-photo); }
+.pdp-viewer__stage .media img { object-fit: cover; transition: transform 0.3s var(--ease); }
+.pdp-viewer__stage.can-zoom { cursor: zoom-in; }
+.pdp-viewer__stage.is-zoom { cursor: zoom-out; }
+.pdp-viewer__stage.is-zoom .media img { transform: scale(2.4); transform-origin: var(--zx) var(--zy); transition: none; }
+.pdp-viewer__video { width: 100%; height: 100%; object-fit: contain; background: var(--c-photo); }
+.pdp-viewer__nav { position: absolute; top: 50%; transform: translateY(-50%); width: 56px; height: 80px; display: grid; place-items: center; color: var(--c-btn); transition: color var(--dur); }
+.pdp-viewer__nav:hover { color: var(--c-gold-text); }
+.pdp-viewer__nav--prev { left: 12px; }
+.pdp-viewer__nav--next { right: 12px; }
+.pdp-viewer__thumbs { display: flex; justify-content: center; gap: 8px; padding: 14px 20px 22px; overflow-x: auto; scrollbar-width: none; }
+.pdp-viewer__thumbs::-webkit-scrollbar { display: none; }
+.pdp-viewer__thumbs button { flex: 0 0 56px; padding-bottom: 6px; border-bottom: 1px solid transparent; opacity: 0.6; transition: opacity var(--dur), border-color var(--dur); }
+.pdp-viewer__thumbs button:hover { opacity: 1; }
+.pdp-viewer__thumbs button.is-active { opacity: 1; border-color: var(--c-btn); }
+.pdp-viewer__thumbs .media { background: var(--c-photo); }
+.pdp-viewer__thumbs .media img { object-fit: cover; }
+.pdp-viewer__hint { position: absolute; bottom: 96px; left: 50%; transform: translateX(-50%); font-size: var(--fs-xs); font-weight: 500; letter-spacing: var(--tracking); text-transform: uppercase; color: var(--c-muted); pointer-events: none; }
+@media (max-width: 767px) {
+  .pdp-viewer__stage { width: 100vw; }
+  .pdp-viewer__nav { width: 40px; }
+  .pdp-viewer__hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .pdp-viewer { animation: none; } }

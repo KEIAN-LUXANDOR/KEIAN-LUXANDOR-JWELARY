@@ -1,0 +1,10 @@
+/* STYLE OF: Product page: the ring the customer can turn */
+.turn { position: relative; background: var(--c-photo); overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.turn:active { cursor: grabbing; }
+.turn:focus-visible { outline: 1px solid var(--c-gold); outline-offset: -6px; }
+.turn__hint { position: absolute; inset-inline: 0; bottom: 38px; text-align: center; font-size: var(--fs-sm); pointer-events: none; transition: opacity var(--dur); }
+.turn.is-held .turn__hint { opacity: 0; }
+.turn__track { position: absolute; inset-inline: 28%; bottom: 24px; height: 1px; background: color-mix(in srgb, var(--brand-text) 30%, transparent); }
+.turn__track i { position: absolute; top: -2px; width: 18%; height: 5px; background: var(--brand-sage-dark); }
+/* phones and tablets: the photos are swiped sideways, so the turning ring stands under them */
+.pdp__gallery > .turn { margin-top: 12px; }

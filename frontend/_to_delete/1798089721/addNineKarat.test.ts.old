@@ -1,0 +1,23 @@
+import { expect, it } from 'vitest';
+import { nineKaratVariant, nineKaratWeight, planNineKarat } from '@/lib/admin/products/addNineKarat';
+import type { BackendProduct } from '@/lib/types/adminPricing';
+
+const metals = [{ metalTypeId: 1, metalTypeName: 'White Gold', purityId: 9, purityName: '9K' }];
+const variant = (p: object) => ({ id: 1, metalTypeId: 1, metalTypeName: 'White Gold', purityId: 14, purityName: '14K', metalColour: 'White', size: null, metalWeight: 2.17, diamondWeight: 2.3, active: true, sellingPrice: 62690, stock: 1, ...p });
+const product = (p: object) => ({ id: 48, sku: 'A', status: 'active', variants: [variant({})], ...p }) as unknown as BackendProduct;
+
+it('makes only the gold lighter, not the diamonds', () => {
+  expect(nineKaratWeight(2.17, 14, 2.3)).toBe(1.91); // (2.17 − 0.46) × 0.85 + 0.46
+  expect(nineKaratWeight(0, 14, 2)).toBeNull();
+});
+
+it('plans one new 9K version, and none where 9K exists or the product is archived', () => {
+  const { plans } = planNineKarat([product({}), product({ id: 2, variants: [variant({}), variant({ id: 2, purityName: '9K' })] }), product({ id: 3, status: 'archived' })], metals);
+  expect(plans.map((p) => p.product.id)).toEqual([48]);
+  expect(nineKaratVariant(plans[0], 1.91)).toMatchObject({ id: null, purityId: 9, metalWeight: 1.91, priceCalculationMode: 'CALCULATED' });
+});
+
+it('uses 14K when a piece has 14K and 18K, and reports pieces without a weight', () => {
+  expect(planNineKarat([product({ variants: [variant({ id: 5, purityName: '18K' }), variant({ id: 6 })] })], metals).plans[0].from.id).toBe(6);
+  expect(planNineKarat([product({ variants: [variant({ metalWeight: null })] })], metals)).toMatchObject({ plans: [], skipped: [{ id: 48 }] });
+});

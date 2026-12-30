@@ -1,0 +1,363 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import Icon from '@/components/ui/Icon';
+import Media from '@/components/ui/Media';
+import { CHAT_ENABLED } from '@/config/site';
+import { useUI } from '@/components/providers/UIProvider';
+import { useCart } from '@/components/cart/useCart';
+import { useWishlist } from '@/components/wishlist/useWishlist';
+import { getCollectionTitle } from '@/lib/catalog/collectionTitle';
+import { collectionHref } from '@/config/categories';
+import { formatPrice } from '@/lib/formatPrice';
+import useFetch from '@/lib/hooks/useFetch';
+import useProductDetails from './useProductDetails';
+import { getRelatedProducts } from '@/lib/api/products';
+import type { Product } from '@/lib/types/product';
+import { ShippingText, useShippingRules } from '@/components/providers/ShippingContext';
+import { useRegion } from '@/components/providers/RegionContext';
+import { shippingFor } from '@/lib/shop/shipping';
+import { colorOf, colorPhotos, colorsOf, imageFor, isRing, metalColor, metalInColor, metalLabel, metalsOf, purityOf, descriptionFor, nameFor, optionFor, priceFor, priceFrom, sizesFor } from '@/lib/catalog/product';
+import { shipByText } from '@/lib/shop/shipDate';
+import { MAX_QTY } from '@/lib/shop/cart';
+import { MADE_TO_ORDER, RETURN_DAYS } from '@/config/company';
+import ProductGallery from './ProductGallery';
+import ProductSpecifications from './ProductSpecifications';
+import ProductGrid from './ProductGrid';
+import './ProductDetails.css';
+
+function Accordion({ title, children, defaultOpen = false }: { title: string; children: ReactNode; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div className={`acc ${open ? 'is-open' : ''}`}>
+      <button className="acc__btn" onClick={() => setOpen(!open)} aria-expanded={open}>
+        <span className="eyebrow">{title}</span>
+        <Icon name={open ? 'minus' : 'plus'} size={16} />
+      </button>
+      {open && <div className="acc__body">{children}</div>}
+    </div>
+  );
+}
+
+function NotFound() {
+  return (
+    <section className="section container empty-state">
+      <p className="eyebrow muted">404</p>
+      <p className="serif">We couldn’t find that page.</p>
+      <Link href="/" className="btn">
+        Back to Home
+      </Link>
+    </section>
+  );
+}
+
+/** Product page. Step 1: the product — from the server, or loaded here (GET /api/products/slug/{slug}). */
+export default function ProductDetails({ id, initialProduct }: { id: string; initialProduct?: Product }) {
+  const { product, loading, error, notFound } = useProductDetails(id, initialProduct);
+
+  if (loading) {
+    return (
+      <section className="section container empty-state">
+        <p className="muted">Loading…</p>
+      </section>
+    );
+  }
+  if (notFound || !product) {
+    if (error) {
+      return (
+        <section className="section container empty-state">
+          <p className="serif">We couldn’t load this piece right now.</p>
+          <p className="muted">Please try again in a moment.</p>
+          <button type="button" className="btn btn--outline" onClick={() => window.location.reload()}>
+            Try Again
+          </button>
+        </section>
+      );
+    }
+    return <NotFound />;
+  }
+  return <ProductView key={product.id} product={product} />;
+}
+
+// Step 2: show the product.
+function ProductView({ product }: { product: Product }) {
+  const { addToCart } = useCart();
+  const shipping = useShippingRules();
+  const { country, region, language } = useRegion();
+  const { toggleWishlist, isWishlisted } = useWishlist();
+  const { open, showToast } = useUI();
+  const [metal, setMetal] = useState(product.metal);
+  const [size, setSize] = useState<string | null>(null);
+  const [qty, setQty] = useState(1);
+  const [sizeError, setSizeError] = useState(false);
+
+  // "You May Also Like": other products from the same collection.
+  const { data: related } = useFetch(() => getRelatedProducts(product, 3), product.id);
+
+  // Only the metals and sizes this piece is really made in; each can have its own price.
+  // First the color (yellow, rose, white gold, silver), then 9K, 14K or 18K.
+  const metals = metalsOf(product);
+  const colors = colorsOf(metals);
+  const photos = colorPhotos(product, colors.map((c) => c.color)); // the piece in every color; without them gold circles
+  const karats = colors.find((c) => c.color === colorOf(metal))?.metals ?? [];
+  const ring = isRing(product);
+  const sizes = sizesFor(product, metal);
+  const lowest = priceFrom(product, metal);
+  const from = sizes.length > 0 && !size && lowest.varies; // price depends on the size, none chosen yet
+  const price = from ? lowest.price : priceFor(product, metal, size);
+  const before = optionFor(product, metal, size)?.compareAtPrice;
+
+  // Phone: a bar with the price and Add to Bag while the real button is out of view.
+  const addRow = useRef<HTMLDivElement>(null);
+  const sizeRow = useRef<HTMLDivElement>(null);
+  const [showBar, setShowBar] = useState(false);
+  // The customer's own date, so it is worked out in the browser.
+  const [shipDate, setShipDate] = useState('');
+  useEffect(() => setShipDate(shipByText(new Date(), language === 'en' ? 'en-US' : language)), [language]); // eslint-disable-line react-hooks/set-state-in-effect
+  useEffect(() => {
+    const el = addRow.current;
+    if (!el || !('IntersectionObserver' in window)) return undefined;
+    const io = new IntersectionObserver(([e]) => setShowBar(!e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const chooseMetal = (next: string) => {
+    setMetal(next);
+    if (size && !sizesFor(product, next).includes(size)) setSize(null);
+  };
+  // Opened from a list filtered by metal: /product/…?metal=9K Yellow Gold
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get('metal');
+    if (wanted && metalsOf(product).includes(wanted)) setMetal(wanted); // eslint-disable-line react-hooks/set-state-in-effect
+  }, [product]);
+  const saved = isWishlisted(product.id);
+  const collectionTitle = getCollectionTitle(product.collection);
+
+  const handleAdd = () => {
+    if (sizes.length > 0 && !size) {
+      setSizeError(true);
+      sizeRow.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      sizeRow.current?.querySelector<HTMLElement>('select, button')?.focus({ preventScroll: true });
+      return;
+    }
+    setSizeError(false);
+    addToCart({ ...product, metal: metal || product.metal, name: nameFor(product, metal), image: imageFor(product, metal), price }, qty, size);
+    showToast('Added to bag', { label: 'View Bag', to: '/cart' });
+  };
+
+  return (
+    <div className="container pdp">
+      {/* Title for products without a web address yet; other pages set it in their metadata. */}
+      {!product.slug && <title>{`${product.name} | Keian Luxandor`}</title>}
+      <nav className="breadcrumbs pdp__crumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link> / <Link href={collectionHref(product.collection)}>{collectionTitle}</Link> / <span aria-current="page">{nameFor(product, metal)}</span>
+      </nav>
+
+      <div className="pdp__grid">
+        <ProductGallery product={product} metal={metal} />
+
+        {/* Info */}
+        <div className="pdp__info">
+          <h1 className="pdp__title">{nameFor(product, metal)}</h1>
+          <div className="pdp__meta">
+            {product.reviews > 0 && (
+              <span className="pdp__rating" aria-label={`Rated ${Number(product.rating).toFixed(1)} out of 5`}>
+                {Array.from({ length: 5 }, (_, i) => (
+                  <Icon key={i} name="star" size={14} filled={i < Math.round(product.rating)} />
+                ))}
+                <span className="muted">({product.reviews})</span>
+              </span>
+            )}
+            {product.sku && <span className="muted">Style #{product.sku}</span>}
+          </div>
+          <section className="pdp__buy" aria-label="Choose and add to bag">
+          <div className="pdp__price-row">
+            <p className="pdp__price">
+              {from && <small>From </small>}
+              {formatPrice(price)}
+              {before && !from && <s aria-label={`Before ${formatPrice(before)}`}>{formatPrice(before)}</s>}
+            </p>
+            <span className="pdp__stone">Lab-grown diamond</span>
+          </div>
+
+          <div className="pdp__option">
+            <p className="pdp__metal-name">
+              Metal: <span>{metalLabel(metal)}</span>
+            </p>
+            <div className="pdp__metal-row">
+              {colors.length > 1 && (
+                <div className={`pdp__colors ${photos ? 'pdp__colors--photos' : ''}`}>
+                  {colors.map(({ color }, i) => (
+                    <button key={color} className={color === colorOf(metal) ? 'is-active' : ''} onClick={() => chooseMetal(metalInColor(metals, color, metal) ?? metal)} aria-pressed={color === colorOf(metal)}>
+                      {photos ? (
+                        <Media src={photos[i]} alt="" tone={product.tone} label={product.type} ratio="4 / 3" eager />
+                      ) : (
+                        <span className="pdp__dot" style={{ '--metal': metalColor(color) } as CSSProperties} aria-hidden="true" />
+                      )}
+                      <span>{color}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {karats.length > 1 && (
+                <div className="pdp__metals">
+                  {karats.map((m) => (
+                    <button key={m} className={metal === m ? 'is-active' : ''} onClick={() => chooseMetal(m)} aria-pressed={metal === m} aria-label={metalLabel(m)}>
+                      {purityOf(m)}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {sizes.length > 0 && (
+            <div className="pdp__option" ref={sizeRow}>
+              <div className="pdp__size-head">
+                <p className="eyebrow">{ring ? 'Ring Size (US)' : 'Size'} {sizeError && <span className="field-error">Please select a size</span>}</p>
+                {ring && (
+                  <Link href="/guides/ring-size-guide" className="link-underline">
+                    Size Guide
+                  </Link>
+                )}
+              </div>
+              {ring ? (
+                <select
+                  className="input pdp__size-select"
+                  aria-label="Ring size (US)"
+                  aria-invalid={sizeError}
+                  value={size ?? ''}
+                  onChange={(e) => {
+                    setSize(e.target.value || null);
+                    setSizeError(false);
+                  }}
+                >
+                  <option value="">Select your size</option>
+                  {sizes.map((s) => (
+                    <option key={s} value={s}>Size {s}</option>
+                  ))}
+                </select>
+              ) : (
+              <div className="pdp__sizes">
+                {sizes.map((s) => (
+                  <button
+                    key={s}
+                    className={size === s ? 'is-active' : ''}
+                    aria-pressed={size === s}
+                    onClick={() => {
+                      setSize(s);
+                      setSizeError(false);
+                    }}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+              )}
+              {ring && <p className="muted pdp__size-note">US sizes. Need a quarter size? <Link href="/contact" className="k-link">Ask us</Link></p>}
+            </div>
+          )}
+
+          <div className="pdp__actions" ref={addRow}>
+            <div className="qty">
+              <button onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Decrease quantity">
+                <Icon name="minus" size={14} />
+              </button>
+              <span aria-live="polite">{qty}</span>
+              <button onClick={() => setQty((q) => Math.min(MAX_QTY, q + 1))} disabled={qty >= MAX_QTY} aria-label="Increase quantity">
+                <Icon name="plus" size={14} />
+              </button>
+            </div>
+            <button className="btn pdp__add" onClick={handleAdd}>
+              Add to Bag{from ? '' : <span className="pdp__add-price">{formatPrice(price * qty)}</span>}
+            </button>
+            <button
+              className={`pdp__wish ${saved ? 'is-saved' : ''}`}
+              onClick={() => {
+                toggleWishlist(product);
+                showToast(saved ? 'Removed from wishlist' : 'Added to wishlist');
+              }}
+              aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'}
+              aria-pressed={saved}
+            >
+              <Icon name="heart" filled={saved} />
+            </button>
+          </div>
+
+          <p className="pdp__time">
+            <Icon name="truck" size={18} />
+            <span>
+              {shipDate && <strong>{`Order now, ships by ${shipDate}`}</strong>}
+              <small className="muted">{region === 'US' ? 'Made to order. Ships from India; US import duty may apply.' : 'Made to order. Ships from India; import duty may apply.'} <Link href="/shipping-policy#customs-duties-and-taxes" className="k-link">Details</Link></small>
+            </span>
+          </p>
+
+          <div className="pdp__help">
+            <button onClick={() => open('appointment')}>
+              <Icon name="calendar" size={18} /> Book an Appointment
+            </button>
+            {CHAT_ENABLED ? (
+              <button onClick={() => open('chat')}>
+                <Icon name="chat" size={18} /> Chat with an Expert
+              </button>
+            ) : (
+              <Link href="/contact">
+                <Icon name="mail" size={18} /> Ask an Expert
+              </Link>
+            )}
+          </div>
+
+          <ul className="pdp__assure">
+            <li>
+              {shippingFor(shipping, country, price) === 0 ? 'Free insured shipping' : 'Insured shipping'}
+            </li>
+            <li>
+              15-day returns
+            </li>
+            <li>
+              Lifetime warranty
+            </li>
+            <li>
+              Secure checkout
+            </li>
+          </ul>
+          </section>
+
+          <div className="pdp__accs">
+            <Accordion title="Product Details" defaultOpen>
+              {product.description && <p style={{ marginBottom: 14 }}>{descriptionFor(product, metal)}</p>}
+              <ProductSpecifications product={product} selectedMetal={metal} size={size} />
+            </Accordion>
+            <Accordion title="Shipping & Returns">
+              <p>
+                {MADE_TO_ORDER} <ShippingText kind="detail" /> You can return a piece within {RETURN_DAYS} days of delivery, unworn and with its papers.
+              </p>
+              <p className="pdp__more-links"><Link href="/shipping-policy" className="k-link">Shipping &amp; Delivery</Link> <Link href="/return-policy" className="k-link">Returns &amp; Refunds</Link></p>
+            </Accordion>
+            <Accordion title="Warranty & Care">
+              <p>Manufacturing defects are covered for as long as you own the piece. Clean it gently with warm water, mild soap and a soft brush.</p>
+              <p className="pdp__more-links"><Link href="/warranty" className="k-link">Warranty &amp; Care</Link></p>
+            </Accordion>
+          </div>
+        </div>
+      </div>
+
+      <div className={`pdp__bar ${showBar ? 'is-visible' : ''}`} inert={!showBar}>
+        <p>
+          <span>{from ? 'From ' : ''}{formatPrice(price * qty)}</span>
+          <small className="muted">{metalLabel(metal)}{size ? ` · Size ${size}` : ''}</small>
+        </p>
+        <button className="btn" onClick={handleAdd}>{sizes.length > 0 && !size ? 'Choose Size' : 'Add to Bag'}</button>
+      </div>
+
+      {related && related.length > 0 && (
+        <section className="pdp__related">
+          <h2 className="section-head">You May Also Like</h2>
+          <ProductGrid products={related} />
+        </section>
+      )}
+    </div>
+  );
+}

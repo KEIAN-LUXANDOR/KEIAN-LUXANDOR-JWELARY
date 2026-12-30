@@ -1,0 +1,23 @@
+import Icon from './Icon';
+import { ShippingText } from '@/components/providers/ShippingContext';
+import { BENEFITS } from '@/config/home';
+import type { IconName } from '@/lib/types/common';
+
+const ICON: Record<(typeof BENEFITS)[number]['icon'], IconName> = { ship: 'truck', returns: 'refresh', warranty: 'shield', diamond: 'gem' };
+
+/** Sand strip with Keian's four promises (texts from config/home.ts → BENEFITS). */
+export default function BenefitsBand() {
+  return (
+    <section className="k-benefits" aria-label="Our promises">
+      <ul className="container">
+        {BENEFITS.map((b) => (
+          <li key={b.title}>
+            <Icon name={ICON[b.icon]} size={20} />
+            <strong>{b.title}</strong>
+            <span>{b.text === '{shipping}' ? <ShippingText kind="short" /> : b.text}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

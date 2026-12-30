@@ -1,0 +1,73 @@
+.plp { padding-block: 24px 80px; }
+.plp__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--c-line);
+}
+/* Filters and Sort: no boxes, they stand on the thin line; it turns sage green under the one in use. */
+.plp__filter { position: relative; }
+.plp__filter-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 56px; margin-bottom: -1px;
+  border-bottom: 1px solid transparent; font-size: var(--fs-base); transition: border-color var(--dur);
+}
+.plp__filter-btn:hover, .plp__filter.is-open .plp__filter-btn { border-color: var(--c-btn); }
+.plp__count { font-size: var(--fs-sm); }
+.plp__sort select {
+  min-height: 56px;
+  margin-bottom: -1px;
+  padding: 0 24px 0 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  appearance: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2333372f' stroke-width='1.5'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E") right center / 16px no-repeat;
+  font-size: var(--fs-base);
+  cursor: pointer;
+  transition: border-color var(--dur);
+}
+[dir='rtl'] .plp__sort select { padding: 0 0 0 24px; background-position: left center; }
+.plp__sort select:hover, .plp__sort select:focus-visible { border-color: var(--c-btn); }
+
+.plp__filters {
+  position: absolute; top: calc(100% + 6px); inset-inline-start: 0; z-index: 5;
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px 48px; width: max-content; max-width: min(760px, 90vw); max-height: 70vh; overflow-y: auto;
+}
+.plp__filters fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; }
+.plp__filters legend { margin-bottom: 12px; }
+.plp__filters .link-underline { flex: 0 0 auto; justify-self: start; }
+.check { display: flex; align-items: center; gap: 10px; font-size: var(--fs-sm); cursor: pointer; white-space: nowrap; }
+.check input { width: 16px; height: 16px; accent-color: var(--c-ink); }
+
+.plp__more { display: grid; justify-items: center; gap: 14px; margin-top: 48px; font-size: var(--fs-sm); }
+.plp__empty { padding: 60px 0; text-align: center; display: grid; justify-items: center; gap: 14px; }
+.plp__empty .title-text { font-size: var(--fs-h3); }
+
+.plp__filters-head, .plp__filters-foot { display: none; }
+
+@media (max-width: 767px) {
+  .plp__toolbar { flex-wrap: wrap; gap: 12px; }
+  .plp__count { order: 3; width: 100%; }
+  .plp__filter, .plp__toolbar .plp__sort { flex: 1 1 0; min-width: 0; }   /* side by side, the same width */
+  .plp__toolbar { padding-bottom: 14px; }
+  .plp__filter-btn, .plp__sort select { width: 100%; min-height: 48px; margin: 0; border-color: var(--c-line); }
+
+  /* Filters fill the screen; the button at the bottom shows how many pieces match. */
+  body .plp__filters {
+    position: fixed; inset: 0; z-index: var(--z-overlay); display: grid; gap: 28px; width: auto; max-width: none; max-height: none; overflow-y: auto; margin: 0; padding: 0 20px; border: 0; box-shadow: none;
+    grid-template-rows: auto; align-content: start;
+  }
+  body:has(.plp__filter.is-open) { overflow: hidden; }
+  .plp__filters-head { display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 1; background: var(--brand-white); border-bottom: 1px solid var(--c-line); margin-inline: -20px; padding: 8px 8px 8px 20px; }
+  .plp__filters-head .title-text { font-size: var(--fs-h3); }
+  .plp__filters-head button { width: 44px; height: 44px; display: grid; place-items: center; }
+  .plp__filters-foot { display: block; position: sticky; bottom: 0; background: var(--brand-white); border-top: 1px solid var(--c-line); margin: auto -20px 0; padding: 14px 20px calc(14px + env(safe-area-inset-bottom)); }
+  .plp__filters .check { min-height: 44px; font-size: var(--fs-base); }
+  .plp__filters .check input { width: 20px; height: 20px; }
+  .plp__filters fieldset { gap: 0; }
+  .plp__filters .link-underline { min-height: 44px; }
+}
+
+/* Computer: the number of pieces stays in the middle */
+@media (min-width: 768px) { .plp__toolbar { display: grid; grid-template-columns: 1fr auto 1fr; } .plp__filter { justify-self: start; } .plp__sort { justify-self: end; } }

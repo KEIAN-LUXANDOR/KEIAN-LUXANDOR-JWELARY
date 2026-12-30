@@ -1,0 +1,17 @@
+import { metalColor } from '@/lib/catalog/product';
+import './MetalDots.css';
+
+/** One dot for each gold color. Click a dot: the piece shows in that color. */
+export default function MetalDots({ colors, chosen, onChoose }: { colors: string[]; chosen: string; onChoose: (color: string) => void }) {
+  return (
+    <ul className="mdots" aria-label="Gold color">
+      {colors.map((color) => (
+        <li key={color}>
+          <button type="button" aria-label={color} title={color} aria-pressed={color === chosen} onClick={() => onChoose(color)}>
+            <span style={{ background: metalColor(color) }} />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}

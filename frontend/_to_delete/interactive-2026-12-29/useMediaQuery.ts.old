@@ -1,0 +1,13 @@
+'use client';
+
+import { useCallback, useSyncExternalStore } from 'react';
+
+/** True while the screen matches, e.g. '(max-width: 1023px)'. False on the server and for the first moment. */
+export default function useMediaQuery(query: string): boolean {
+  const subscribe = useCallback((onChange: () => void) => {
+    const m = window.matchMedia(query);
+    m.addEventListener('change', onChange);
+    return () => m.removeEventListener('change', onChange);
+  }, [query]);
+  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => false);
+}

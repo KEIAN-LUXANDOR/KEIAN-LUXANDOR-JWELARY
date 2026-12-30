@@ -1,0 +1,34 @@
+/* STYLE OF: Every photo box: grey background, fade in, drawing when there is no photo */
+.media {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--tone-bg);
+  color: var(--tone-ink);
+}
+.media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Set by Photo.tsx: the white around the product becomes the --c-photo grey behind it. Model photos stay as they are. */
+.media img.is-on-white { mix-blend-mode: multiply; }
+.media__art {
+  width: min(44%, 220px);
+  height: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  opacity: 0.85;
+}
+/* Picture boxes without a photo: the same light grey for every tone, gold line drawing */
+.media--gold, .media--silver, .media--rose, .media--cream, .media--blush, .media--dark {
+  --tone-bg: var(--c-photo);
+  --tone-ink: var(--c-gold);
+}

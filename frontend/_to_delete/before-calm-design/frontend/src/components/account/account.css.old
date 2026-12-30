@@ -1,0 +1,94 @@
+/* ── Account pages: welcome band, side menu, cards ───────────────────────── */
+.account-hero { background: var(--c-sand); border-bottom: 1px solid var(--c-line); }
+.account-hero__inner { display: grid; justify-items: center; gap: 12px; padding-block: clamp(40px, 6vw, 72px); text-align: center; }
+.account-hero__title { font-size: var(--fs-h1); font-weight: 400; }
+.account-hero__email { font-size: var(--fs-sm); color: var(--c-muted); }
+
+.account { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start; padding-block: clamp(36px, 5vw, 64px) clamp(56px, 7vw, 96px); }
+.account__content { display: grid; gap: 20px; min-width: 0; }
+.account__back { justify-self: start; font-size: var(--fs-sm); color: var(--c-gold-text); }
+.account__back:hover { color: var(--c-btn); }
+
+.account-nav { position: sticky; top: 120px; display: grid; gap: 22px; padding: 10px 0; }
+.account-nav ul { display: grid; gap: 4px; }
+.account-nav a {
+  display: flex; align-items: center; gap: 14px; padding: 13px 16px;
+  border-left: 2px solid transparent;
+  font-size: var(--fs-xs); font-weight: 500; letter-spacing: var(--tracking); text-transform: uppercase; color: var(--c-text-soft);
+  transition: background var(--dur), color var(--dur), border-color var(--dur);
+}
+.account-nav a .icon { color: var(--c-gold); }
+.account-nav a:hover { background: var(--c-sand); color: var(--c-btn); }
+.account-nav a.is-active { background: var(--c-sand); border-left-color: var(--c-gold); color: var(--c-btn); font-weight: 500; }
+.account-nav__signout {
+  margin-inline: 16px; padding: 12px 0; border-top: 1px solid var(--c-line); text-align: left;
+  font-size: var(--fs-xs); font-weight: 500; letter-spacing: var(--tracking); text-transform: uppercase; color: var(--c-muted);
+  transition: color var(--dur);
+}
+.account-nav__signout:hover { color: var(--c-sale); }
+
+.account-stack { display: grid; gap: 20px; }
+.account-card { background: var(--brand-white); border: 1px solid var(--c-line); padding: clamp(22px, 3vw, 36px); display: grid; gap: 22px; }
+.account-card__head { display: grid; gap: 6px; padding-bottom: 18px; border-bottom: 1px solid var(--c-line); }
+.account-card__head h2 { font-size: var(--fs-h3); font-weight: 400; }
+.account-card__head p { font-size: var(--fs-sm); }
+.account-form .input { background: var(--brand-white); }
+
+/* Overview tiles */
+.account-tiles { display: grid; grid-template-columns: 1.4fr 0.8fr 1fr; gap: 20px; }
+.account-tile { display: grid; align-content: start; gap: 8px; padding: 26px; background: var(--brand-white); border: 1px solid var(--c-line); font-size: var(--fs-sm); }
+.account-tile--feature { background: var(--brand-navy); border-color: var(--brand-navy); color: var(--c-on-dark); }
+.account-tile--feature .muted { color: color-mix(in srgb, var(--c-on-dark) 70%, transparent); }
+.account-tile--feature .account-tile__label { color: var(--c-gold); }
+.account-tile--feature .k-arrow { color: var(--c-on-dark); }
+.account-tile__label { font-size: var(--fs-xs); font-weight: 500; letter-spacing: var(--tracking); text-transform: uppercase; color: var(--c-gold-text); }
+.account-tile__value { font-family: var(--f-serif); font-size: var(--fs-h3); line-height: 1.2; }
+.account-tile__number { font-family: var(--f-serif); font-size: var(--fs-h1); line-height: 1; }
+.account-tile__address { line-height: 1.7; }
+.account-tile__link { justify-self: start; margin-top: 10px; }
+.account-tile .order-status { justify-self: start; margin-top: 4px; }
+
+/* Empty states */
+.account-empty { justify-items: center; text-align: center; padding-block: 56px; }
+.account-empty h2 { font-size: var(--fs-h3); font-weight: 400; }
+.account-empty p { max-width: 420px; }
+.account-empty__icon { width: 60px; height: 60px; display: grid; place-items: center; border: 1px solid var(--c-gold); border-radius: 50%; color: var(--c-gold-text); }
+
+/* Address book */
+.account-panel { display: grid; gap: 24px; align-content: start; }
+.account-panel > h2 { font-size: var(--fs-h3); font-weight: 400; }
+.account-panel .empty-state { justify-items: start; text-align: left; padding-block: 0; }
+.address-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.address-card { position: relative; display: grid; gap: 6px; padding: 24px; background: var(--brand-white); border: 1px solid var(--c-line); font-size: var(--fs-sm); }
+.address-card__name { font-size: var(--fs-h4); }
+.address-card__default { position: absolute; top: 16px; right: 18px; font-size: var(--fs-xs); font-weight: 500; letter-spacing: var(--tracking); text-transform: uppercase; color: var(--c-gold-text); }
+.address-card__actions { display: flex; gap: 18px; margin-top: 10px; }
+
+@media (max-width: 1199px) { .account-tiles { grid-template-columns: 1fr 1fr; } .account-tile--feature { grid-column: 1 / -1; } }
+@media (max-width: 1023px) {
+  .account { grid-template-columns: 1fr; }
+  .account-nav { position: static; display: flex; gap: 8px; overflow-x: auto; padding: 0 0 6px; border-bottom: 1px solid var(--c-line); }
+  .account-nav ul { display: flex; gap: 4px; }
+  .account-nav a { white-space: nowrap; border-left: 0; border-bottom: 2px solid transparent; padding: 10px 12px; }
+  .account-nav a.is-active { border-bottom-color: var(--c-gold); }
+  .account-nav__signout { margin: 0 0 0 auto; border-top: 0; padding: 10px 12px; white-space: nowrap; }
+}
+@media (max-width: 599px) { .account-tiles { grid-template-columns: 1fr; } }
+
+/* ── Premium client style (see components/ui/premium.css) ── */
+.account-hero { background: var(--c-bg); border-bottom: 0; }
+.account-hero__inner { gap: 14px; }
+.account-card, .account-tile, .order-card, .address-card, .account-nav {
+  border-radius: 0;
+}
+.account-nav { background: var(--brand-white); border: 1px solid var(--c-line); padding: 10px; gap: 6px; }
+.account-nav a { border-left: 0; border-radius: 0; }
+.account-nav a.is-active { background: var(--c-sand); box-shadow: inset 3px 0 0 var(--c-gold); }
+.account-nav__signout { margin: 4px 6px 0; padding: 14px 10px 6px; }
+.account-tile--feature { background: linear-gradient(160deg, var(--brand-navy) 0%, var(--brand-navy-dark) 100%); }
+.account-card__head { border-bottom: 1px solid var(--c-line); }
+.order-hero__note { border-radius: 0; }
+@media (max-width: 1023px) {
+  .account-nav { border-radius: 0; box-shadow: none; padding: 6px; border-bottom: 1px solid var(--c-line); }
+  .account-nav a.is-active { box-shadow: inset 0 -2px 0 var(--c-gold); }
+}

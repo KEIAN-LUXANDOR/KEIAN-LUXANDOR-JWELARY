@@ -1,0 +1,69 @@
+// Works out the 9K version of a product from its 14K or 18K version (Admin → Products → Add 9K).
+// Only a plan: nothing is saved here. The 14K and 18K versions are never changed.
+import { calculatePrice, karatOf } from '@/lib/admin/pricing/calculate';
+import type { BackendProduct, BackendVariant, JewelleryRates } from '@/lib/types/adminPricing';
+import type { ReferenceOptions } from '@/lib/types/adminProduct';
+
+/** The same piece in 9K weighs less: 9K gold is lighter than 14K and 18K gold (about 11.1, 13.0 and 15.4 g per cm³). An estimate. */
+const LIGHTER: Record<number, number> = { 14: 0.85, 18: 0.72 };
+const GRAMS_PER_CARAT = 0.2;
+
+export interface NineKaratPlan {
+  key: string;
+  product: BackendProduct;
+  from: BackendVariant;
+  /** Metal weight in grams, diamonds included, like the saved weights. */
+  weight: number;
+  purityId: number;
+}
+
+/** Only the gold gets lighter; the diamonds in the weight stay the same. */
+export function nineKaratWeight(weight: number, karat: number, carats: number): number | null {
+  const ratio = LIGHTER[karat];
+  const stones = Math.max(0, carats) * GRAMS_PER_CARAT;
+  if (!ratio || weight <= stones) return null;
+  return Math.round(((weight - stones) * ratio + stones) * 100) / 100;
+}
+
+const kind = (v: BackendVariant) => `${v.metalTypeId}|${v.size ?? ''}`;
+
+/** One 9K version for each metal and size (the same rule as the database) that has 14K or 18K but no 9K yet. Archived products are left out. */
+export function planNineKarat(products: BackendProduct[], metals: ReferenceOptions['metals']): { plans: NineKaratPlan[]; skipped: BackendProduct[] } {
+  const plans: NineKaratPlan[] = [];
+  const skipped: BackendProduct[] = [];
+  products.filter((p) => p.status.toLowerCase() !== 'archived').forEach((product) => {
+    const sources = new Map<string, BackendVariant>();
+    const done = new Set(product.variants.filter((v) => karatOf(v.purityName ?? '') === 9).map(kind));
+    product.variants.forEach((v) => {
+      const karat = karatOf(v.purityName ?? '');
+      if (v.active === false || (karat !== 14 && karat !== 18) || done.has(kind(v))) return;
+      const other = sources.get(kind(v));
+      if (!other || karat < (karatOf(other.purityName) ?? 99)) sources.set(kind(v), v); // 14K is closer to 9K than 18K
+    });
+    let missing = false;
+    sources.forEach((from, key) => {
+      const purityId = metals.find((m) => m.metalTypeId === from.metalTypeId && karatOf(m.purityName) === 9)?.purityId;
+      const weight = nineKaratWeight(from.metalWeight ?? 0, karatOf(from.purityName) ?? 0, from.diamondWeight ?? 0);
+      if (purityId && weight) plans.push({ key: `${product.id}|${key}`, product, from, weight, purityId });
+      else missing = true;
+    });
+    if (missing) skipped.push(product);
+  });
+  return { plans, skipped };
+}
+
+/** The new version to save: no id = the backend adds it and calculates the price. */
+export const nineKaratVariant = ({ from, purityId }: NineKaratPlan, weight: number): Omit<BackendVariant, 'id'> & { id: null } => ({
+  ...from,
+  id: null,
+  purityId,
+  purityName: '9K',
+  metalWeight: weight,
+  makingCharge: null,
+  sellingPrice: 0,
+  compareAtPrice: null,
+  priceCalculationMode: 'CALCULATED',
+});
+
+export const nineKaratPrice = ({ from }: NineKaratPlan, weight: number, rates: JewelleryRates) =>
+  calculatePrice(rates, { metal: from.metalTypeName, purity: '9K', metalWeight: weight, diamondWeight: from.diamondWeight });

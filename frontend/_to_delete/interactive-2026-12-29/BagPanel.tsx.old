@@ -1,0 +1,60 @@
+'use client';
+
+import Link from 'next/link';
+import { useRef } from 'react';
+import Icon from '@/components/ui/Icon';
+import { useUI } from '@/components/providers/UIProvider';
+import { useShippingRules } from '@/components/providers/ShippingContext';
+import { useRegion } from '@/components/providers/RegionContext';
+import useDialogFocus from '@/lib/hooks/useDialogFocus';
+import useEscapeKey from '@/lib/hooks/useEscapeKey';
+import useLockBodyScroll from '@/lib/hooks/useLockBodyScroll';
+import { formatPrice } from '@/lib/formatPrice';
+import { missingForFree, shippingHeadline } from '@/lib/shop/shipping';
+import BagLines from './BagLines';
+import { useCart } from './useCart';
+import './BagPanel.css';
+
+/** The bag at the side: opens after Add to Bag and from the bag in the header. The full bag page stays at /cart. */
+export default function BagPanel() {
+  const { overlay, close } = useUI();
+  const isOpen = overlay === 'bag';
+  const { cart, cartTotal } = useCart();
+  const rules = useShippingRules();
+  const { country } = useRegion();
+  const box = useRef<HTMLDivElement>(null);
+  useLockBodyScroll(isOpen);
+  useEscapeKey(close, isOpen);
+  useDialogFocus(box, isOpen);
+  if (!isOpen) return null;
+
+  const missing = cartTotal ? missingForFree(rules, country, cartTotal) : 0;
+  const blocked = cart.some((i) => i.unavailable);
+  return (
+    <div ref={box} className="bagp" role="dialog" aria-modal="true" aria-label="Your Bag" tabIndex={-1}>
+      <div className="bagp__scrim" onClick={close} />
+      <div className="bagp__panel">
+        <div className="bagp__head">
+          <h2>Your Bag</h2>
+          <button type="button" onClick={close} aria-label="Close"><Icon name="close" size={20} /></button>
+        </div>
+        <div className="bagp__ship" role="status">
+          <p>{!cartTotal ? shippingHeadline(rules) : missing > 0 ? `Add ${formatPrice(missing)} more for free shipping.` : 'Your order ships free.'}</p>
+          {cartTotal > 0 && <span aria-hidden="true"><i style={{ width: `${missing > 0 ? (cartTotal / (cartTotal + missing)) * 100 : 100}%` }} /></span>}
+        </div>
+        <div className="bagp__lines">{cart.length ? <BagLines /> : <p className="muted">Your bag is empty</p>}</div>
+        <div className="bagp__foot">
+          {cart.length > 0 ? (
+            <>
+              <p><span>Subtotal</span><span>{formatPrice(cartTotal)}</span></p>
+              {blocked ? <p className="form-alert" role="alert">Remove the piece that is no longer available to continue.</p> : <Link href="/checkout" className="btn btn--block">Checkout</Link>}
+              <Link href="/cart" className="k-link">View Bag</Link>
+            </>
+          ) : (
+            <button type="button" className="btn btn--block" onClick={close}>Continue Shopping</button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

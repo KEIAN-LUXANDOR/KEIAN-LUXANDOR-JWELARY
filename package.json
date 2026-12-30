@@ -1,12 +1,12 @@
 {
   "name": "keian-luxandor",
   "private": true,
-  "description": "Shortcuts so you can run the app from this top folder. The real settings are in frontend/customer-website/package.json (shop + admin panel in one app).",
+  "description": "Shortcuts so you can run the app from this top folder. The real settings are in frontend/package.json (shop + admin panel in one app).",
   "scripts": {
-    "dev": "npm --prefix frontend/customer-website run dev",
-    "build": "npm --prefix frontend/customer-website run build",
-    "preview": "npm --prefix frontend/customer-website run preview",
-    "test": "npm --prefix frontend/customer-website test",
-    "install-frontend": "npm --prefix frontend/customer-website install"
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "preview": "npm --prefix frontend run preview",
+    "test": "npm --prefix frontend test",
+    "install-frontend": "npm --prefix frontend install"
   }
 }

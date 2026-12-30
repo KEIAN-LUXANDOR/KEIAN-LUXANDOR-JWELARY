@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest';
+import { findRings } from '@/lib/catalog/ringFinder';
+import type { Product } from '@/lib/types/product';
+
+const ring = (id: string, price: number, tags: string) => ({ id, price, tags: tags.split(' ') }) as unknown as Product;
+const rings = [
+  ring('three-row', 472, 'engagement-rings engagement-round engagement-pave'),
+  ring('cluster', 318, 'engagement-rings engagement-pave rings-everyday'),
+  ring('toi', 446, 'engagement-rings engagement-round engagement-pear engagement-toi-et-moi'),
+  ring('half', 444, 'wedding-rings wedding-eternity rings-everyday gifts-anniversary'),
+  ring('pear', 937, 'wedding-rings wedding-eternity gifts-anniversary'),
+];
+const ids = (choice: Parameters<typeof findRings>[1]) => findRings(rings, choice).map((r) => r.product.id);
+
+describe('Help Me Choose', () => {
+  it('shows the rings that fit best, at most two', () => {
+    expect(ids({ look: 'two' })).toEqual(['toi']);
+    expect(ids({ look: 'one' })).toEqual(['three-row']);
+    expect(ids({ use: 'wedding', look: 'band', price: '500' })[0]).toBe('half');
+    expect(ids({ price: '400' })).toEqual(['cluster']);
+    expect(ids({ price: 'any' })).toHaveLength(2);
+    expect(ids({})).toEqual([]);
+  });
+  it('says why, and only what is true', () => {
+    expect(findRings(rings, { use: 'daily', price: '400' })[0].why).toEqual(['For every day', 'In your price']);
+    expect(findRings(rings, { use: 'wedding', look: 'band', price: '500' })[1].why).toEqual(['For a wedding or anniversary', 'The look you like']);
+  });
+});

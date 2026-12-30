@@ -1,0 +1,40 @@
+/* ─────────────────────────────────────────────────────────────
+   Keian Luxandor design tokens — THE ONE PLACE for brand colours.
+   Used by the shop (app/globals.css) and the admin panel (app/admin/admin.css).
+   Never type a hex colour in a component: use one of these variables.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  /* Soft sage green glow, only for things that open over the page (filters, lists, the bar on phones). Boxes on the page have a thin line and no shadow. */
+  --k-shadow: 0 0 20px color-mix(in srgb, var(--brand-sage) 10%, transparent), 0 0 3px color-mix(in srgb, var(--brand-sage) 8%, transparent);
+
+  /* Brand palette — 6 colours + sale red */
+  --brand-ivory: #fefcf9;       /* soft ivory (not used as the page background since 23 Dec 2026) */
+  --brand-sand: #eff0e9;        /* soft sage white: page tops, Our Promise box, alternate home bands */
+  --brand-text: #1b2823;        /* text */
+  --brand-warm-grey: #47554e;   /* small text */
+  --brand-gold: #b98f3e;        /* lines, icons, link hover, chart accents */
+  --brand-line: #dcded3;        /* borders */
+  --brand-sale-red: #9c2b2b;    /* sale prices and errors only */
+  --brand-white: #ffffff;
+  --brand-photo: #f5f5f3;       /* behind every product picture: soft neutral grey (see-through PNGs, white photo backgrounds, tiles without a photo) */
+  --brand-sage: #56634b;        /* deep sage: every button on hover, links, badges, the line under chosen things (white text on it) */
+  --brand-sage-light: #8f9e82;  /* sage: every button, the bar above the header and the footer (always dark text on it, white is too hard to read) */
+  --brand-sage-dark: #3f4a37;   /* darkest sage: deep sage button hover, admin sidebar */
+  --brand-gold-text: #705516;   /* small gold labels on white (darker gold so it is readable) */
+  --brand-text-soft: #33423b;   /* paragraph text */
+  --c-on-dark: var(--brand-white); /* text and icons on dark areas and photos */
+
+  /* Admin panel surfaces and status colours */
+  --admin-bg: #fafaf7;          /* a touch darker than the website, so white cards stand out */
+  --admin-sand: #eff0e9;        /* table headers, hover */
+  --admin-success: #2f6b45;
+  --admin-warning: #855a14;
+  --admin-info: #2f5d7c;
+
+  /* Metal swatches (Yellow Gold, Rose Gold, White Gold, Silver 925) */
+  --metal-yellow-gold: #d9b45a;
+  --metal-rose-gold: #e2a98f;
+  --metal-white-gold: #e4e4e4;
+  --metal-silver: #c9ccd1;
+  --metal-unknown: #cccccc;
+}

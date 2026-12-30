@@ -1,3 +1,4 @@
+
 # Applies to the whole project. Each app has its own .gitignore too.
 
 # Dependencies & build output
@@ -35,3 +36,6 @@ desktop.ini
 
 # Packages are installed inside each app, not here
 /package-lock.json
+
+# Database backups — keep local, do not commit
+database/backups/

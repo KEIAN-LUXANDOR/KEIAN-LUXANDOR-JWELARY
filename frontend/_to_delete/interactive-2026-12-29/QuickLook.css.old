@@ -1,0 +1,19 @@
+/* STYLE OF: Quick Look: a piece opened from a list */
+.modal__panel--lg:has(.qlook) { max-width: 920px; padding: 0; }
+.qlook { display: grid; grid-template-columns: 1.05fr 1fr; }
+.qlook > .media { height: 100%; }
+.qlook__info { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 14px; padding: 56px 34px 32px; }
+.qlook__info h2 { font-size: var(--fs-h2); line-height: 1.2; }
+.qlook__price { font-size: var(--fs-h4); }
+.qlook__price .muted { margin-inline-start: 8px; font-size: var(--fs-base); }
+.qlook__karats { display: flex; gap: 26px; }
+.qlook__karats button { min-height: 40px; border-bottom: 1px solid transparent; }
+.qlook__karats .is-active { color: var(--c-btn); font-weight: 500; border-color: var(--c-btn); }
+.qlook__size { width: 100%; }
+.qlook__info .k-link { align-self: center; }
+@media (max-width: 767px) {
+  .qlook { grid-template-columns: 1fr; }
+  .qlook > .media { height: 34svh; aspect-ratio: auto !important; }
+  .qlook > .media img { object-fit: contain; }
+  .qlook__info { gap: 10px; padding: 18px 20px 22px; }
+}

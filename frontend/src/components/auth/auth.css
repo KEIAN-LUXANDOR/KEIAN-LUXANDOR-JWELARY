@@ -1,0 +1,30 @@
+/* STYLE OF: Sign in, Register, Forgot password (/login, /register …) */
+/* ── Sign in, create account, password help ──────── */
+.auth-portal { padding: clamp(40px, 6vw, 72px) 20px clamp(48px, 7vw, 88px); }
+.auth-portal__inner { max-width: 480px; margin-inline: auto; display: grid; justify-items: center; gap: 12px; }
+
+.auth-card { width: 100%; display: grid; gap: 14px; padding: clamp(28px, 4vw, 40px); }
+.auth-card__title { text-align: center; font-size: var(--fs-h1); font-weight: 400; }
+.auth-card__text { text-align: center; color: var(--c-text-soft); font-size: var(--fs-sm); line-height: 1.7; max-width: 340px; justify-self: center; margin-bottom: 8px; }
+
+.auth-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
+.auth-form__switch { grid-column: 1 / -1; text-align: center; font-size: var(--fs-sm); color: var(--c-text-soft); padding-top: 18px; border-top: 1px solid var(--c-line); margin-top: 4px; }
+.auth-form__switch a { color: var(--c-btn); font-weight: 500; margin-left: 4px; }
+.auth-form__switch a:hover { color: var(--c-gold-text); }
+.auth-form__legal { grid-column: 1 / -1; font-size: var(--fs-xs); color: var(--c-muted); text-align: center; }
+.auth-form__back { grid-column: 1 / -1; justify-self: center; font-size: var(--fs-sm); color: var(--c-gold-text); }
+.auth-form__back:hover { color: var(--c-btn); }
+.auth-form__text-btn { justify-self: center; font-size: var(--fs-sm); color: var(--c-gold-text); text-decoration: underline; text-underline-offset: 4px; }
+.form-notice { grid-column: 1 / -1; padding: 12px 16px; border: 1px solid var(--c-gold); background: var(--c-sand); font-size: var(--fs-sm); }
+.field-hint { color: var(--c-muted); font-size: var(--fs-xs); }
+
+/* "Check your inbox" */
+.auth-done { display: grid; gap: 14px; justify-items: center; text-align: center; font-size: var(--fs-sm); line-height: 1.7; color: var(--c-text-soft); }
+.auth-done .btn { width: 100%; }
+.auth-done__icon { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 50%; background: var(--c-sand); border: 1px solid var(--c-gold); color: var(--c-gold-text); }
+
+@media (max-width: 599px) {
+  .auth-form { grid-template-columns: 1fr; }
+  .auth-portal { padding-inline: 14px; }
+}
+.auth-form__legal a { text-decoration: underline; text-underline-offset: 3px; }
