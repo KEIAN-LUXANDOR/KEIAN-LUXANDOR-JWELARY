@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Uploaded photos and videos (MEDIA_DIR) ###
+/uploads/
+
+### Private settings ###
+.env

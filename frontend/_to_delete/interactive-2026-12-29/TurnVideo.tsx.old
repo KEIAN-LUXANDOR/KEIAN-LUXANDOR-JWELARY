@@ -1,0 +1,111 @@
+'use client';
+
+import { useCallback, useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import './TurnVideo.css';
+
+const STEPS = 72;            // for screen readers and the arrow keys: 5 degrees each
+const PER_WIDTH = 0.6;       // one drag across the photo turns the ring this part of the way around
+
+/**
+ * The studio's video of the ring going around once: plays by itself until the customer holds it,
+ * then the ring follows the finger or the mouse (left and right; also the arrow keys).
+ * Smooth only with a video that has a full picture every few frames: see "The ring does not turn smoothly" in WHERE-TO-CHANGE.md.
+ */
+export default function TurnVideo({ src, poster, label }: { src: string; poster?: string; label: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const knob = useRef<HTMLElement>(null);
+  /** How far the ring was turned (seconds in the video). Stays when `src` changes to another gold color. */
+  const turn = useRef({ held: false, at: 0 });
+  const drag = useRef<{ x: number; at: number } | null>(null);
+  const wanted = useRef<number | null>(null);
+
+  const mark = useCallback((at: number) => {
+    const length = video.current?.duration;
+    if (!length || !knob.current || !box.current) return;
+    knob.current.style.insetInlineStart = `${(at / length) * 82}%`;
+    if (turn.current.held) box.current.setAttribute('aria-valuenow', String(Math.min(STEPS, Math.floor((at / length) * STEPS) + 1)));
+  }, []);
+
+  // Its own address: browsers keep videos for a year, and an older copy may turn less smoothly.
+  const film = `${src}${src.includes('?') ? '&' : '?'}turn`;
+
+  // One picture at a time: while the video is still finding one, only the newest place is remembered.
+  const next = () => {
+    const v = video.current;
+    if (!v || v.seeking || wanted.current === null) return;
+    v.currentTime = wanted.current;
+    wanted.current = null;
+  };
+  const goTo = (at: number) => {
+    const length = video.current?.duration;
+    if (!length) return;
+    const place = Math.min(((at % length) + length) % length, length - 0.05);
+    turn.current.at = place;
+    wanted.current = place;
+    mark(place);
+    next();
+  };
+  const hold = () => {
+    const v = video.current;
+    if (!v || turn.current.held) return;
+    turn.current = { held: true, at: v.currentTime };
+    v.pause();
+    box.current?.classList.add('is-held');
+  };
+
+  // A new color: keep the ring at the same angle. Customers who ask for less movement get a still ring they can turn.
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return undefined;
+    const ready = () => {
+      if (turn.current.at) v.currentTime = Math.min(turn.current.at, v.duration - 0.05);
+      mark(turn.current.at);
+    };
+    if (turn.current.held || window.matchMedia('(prefers-reduced-motion: reduce)').matches) v.pause();
+    else v.play().catch(() => {});
+    if (v.readyState >= 1) ready();
+    v.addEventListener('loadedmetadata', ready);
+    return () => v.removeEventListener('loadedmetadata', ready);
+  }, [src, mark]);
+
+  const onDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    hold();
+    drag.current = { x: e.clientX, at: turn.current.at };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    const v = video.current;
+    if (!drag.current || !v?.duration) return;
+    goTo(drag.current.at - ((e.clientX - drag.current.x) / e.currentTarget.clientWidth) * PER_WIDTH * v.duration);
+  };
+  const onUp = () => {
+    drag.current = null;
+  };
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const v = video.current;
+    const step = { ArrowLeft: 1, ArrowRight: -1 }[e.key];
+    if (!step || !v?.duration) return;
+    e.preventDefault();
+    hold();
+    goTo(turn.current.at + (step * v.duration) / STEPS);
+  };
+
+  return (
+    <div ref={box} className="turn" role="slider" tabIndex={0} aria-label="Turn the ring" aria-valuemin={1} aria-valuemax={STEPS} aria-valuenow={1}
+      onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onKeyDown={onKey}>
+      <video
+        ref={video} className="pdp__tile-video" src={film} poster={poster} preload="auto" muted loop playsInline draggable={false} aria-label={label}
+        onSeeked={next}
+        onTimeUpdate={(e) => {
+          if (turn.current.held) return;
+          turn.current.at = e.currentTarget.currentTime;
+          mark(turn.current.at);
+        }}
+      />
+      <p className="turn__hint">Hold and turn the ring</p>
+      <span className="turn__track" aria-hidden="true"><i ref={knob} /></span>
+    </div>
+  );
+}

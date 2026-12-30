@@ -1,0 +1,22 @@
+/* STYLE OF: The bag at the side, after Add to Bag */
+.bagp { position: fixed; inset: 0; z-index: var(--z-overlay); outline: none; }
+.bagp__scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--brand-text) 40%, transparent); animation: fade-in 0.3s; }
+.bagp__panel { position: absolute; inset-block: 0; inset-inline-end: 0; width: min(440px, 100%); display: flex; flex-direction: column; background: var(--c-bg); animation: bagp-in 0.4s var(--ease); }
+@keyframes bagp-in { from { transform: translateX(100%); } }
+[dir='rtl'] .bagp__panel { animation-name: bagp-in-rtl; }
+@keyframes bagp-in-rtl { from { transform: translateX(-100%); } }
+.bagp__head { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; border-bottom: 1px solid var(--c-line); }
+.bagp__head h2 { font-size: var(--fs-h3); }
+.bagp__head button { width: 44px; height: 44px; margin-inline-end: -12px; display: grid; place-items: center; }
+.bagp__ship { padding: 16px 24px; background: var(--c-sand); }
+.bagp__ship span { display: block; height: 3px; margin-top: 10px; background: var(--c-bg); }
+.bagp__ship i { display: block; height: 100%; background: var(--c-btn); transition: width 0.5s var(--ease); }
+.bagp__lines { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding-inline: 24px; }
+.bagp__lines > p { padding-block: 28px; }
+.bagp__foot { display: grid; gap: 14px; justify-items: center; padding: 18px 24px calc(24px + env(safe-area-inset-bottom)); border-top: 1px solid var(--c-line); }
+.bagp__foot p:not(.form-alert) { width: 100%; display: flex; justify-content: space-between; font-size: var(--fs-h4); }
+/* narrower than the bag page: price and Remove under the name */
+.bagp .bag__item { grid-template-columns: 96px minmax(0, 1fr); gap: 12px 18px; }
+.bagp .bag__right { grid-column: 2; display: flex; align-items: center; justify-content: space-between; }
+.bagp .bag__name { font-size: var(--fs-base); }
+@media (prefers-reduced-motion: reduce) { .bagp__panel, .bagp__scrim, .bagp__ship i { animation: none; transition: none; } }

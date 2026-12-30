@@ -1,0 +1,168 @@
+'use client';
+
+import { useState } from 'react';
+import Button from '@/components/admin/buttons/Button';
+import Modal from '@/components/admin/modals/Modal';
+import { useToast } from '@/components/admin/providers/ToastProvider';
+import { formatInr } from '@/lib/admin/pricing/calculate';
+import { nineKaratPrice, nineKaratVariant, planNineKarat, type NineKaratPlan } from '@/lib/admin/products/addNineKarat';
+import { errorMessage } from '@/lib/api/admin/exchangeRate';
+import { getJewelleryRates, getPricedProducts, saveVariantPrices } from '@/lib/api/admin/jewelleryPricing';
+import { adminProducts } from '@/lib/api/admin/products';
+import type { BackendProduct, JewelleryRates } from '@/lib/types/adminPricing';
+
+/** Button + list: adds a 9K version to every product that has none. The admin checks the weights first; 14K and 18K stay as they are. */
+export default function AddNineKarat({ onDone }: { onDone: () => void }) {
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [saved, setSaved] = useState<number | null>(null); // how many are saved while saving
+  const [plans, setPlans] = useState<NineKaratPlan[]>([]);
+  const [skipped, setSkipped] = useState<BackendProduct[]>([]);
+  const [rates, setRates] = useState<JewelleryRates | null>(null);
+  const [weights, setWeights] = useState<Record<string, string>>({});
+  const [off, setOff] = useState<string[]>([]);
+  const [problem, setProblem] = useState('');
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const [products, reference, today] = await Promise.all([getPricedProducts(), adminProducts.reference(), getJewelleryRates()]);
+      const plan = planNineKarat(products, reference.metals);
+      setPlans(plan.plans);
+      setSkipped(plan.skipped);
+      setRates(today);
+      setWeights(Object.fromEntries(plan.plans.map((p) => [p.key, p.weight.toFixed(2)])));
+      setOff([]);
+      setProblem('');
+      setOpen(true);
+    } catch (error) {
+      toast(`Couldn’t load the products: ${errorMessage(error)}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const rows = plans.map((plan) => {
+    const weight = Number(weights[plan.key]) || 0;
+    return { plan, weight, result: rates ? nineKaratPrice(plan, weight, rates) : null };
+  });
+  const chosen = rows.filter((r) => !off.includes(r.plan.key));
+  const wrong = chosen.filter((r) => !r.result?.ok);
+  const notLower = chosen.filter((r) => r.result?.ok && r.result.price.total >= r.plan.from.sellingPrice);
+  const busy = saved !== null;
+
+  const save = async () => {
+    const byProduct = new Map<number, typeof chosen>();
+    chosen.forEach((r) => byProduct.set(r.plan.product.id, [...(byProduct.get(r.plan.product.id) ?? []), r]));
+    let count = 0;
+    setProblem('');
+    setSaved(0);
+    try {
+      for (const list of byProduct.values()) {
+        // only the new version is sent, so the 14K and 18K versions, photos and texts stay as they are
+        await saveVariantPrices(list[0].plan.product, list.map((r) => ({ variant: nineKaratVariant(r.plan, r.weight), mode: 'CALCULATED' as const })));
+        count += list.length;
+        const done = list.map((r) => r.plan.key);
+        setPlans((all) => all.filter((p) => !done.includes(p.key)));
+        setSaved(count);
+      }
+      setOpen(false);
+      toast(`9K added: ${count} new version${count === 1 ? '' : 's'}`);
+    } catch (error) {
+      setProblem(`${count} saved, then it stopped: ${errorMessage(error)} The list shows what is left.`);
+    } finally {
+      setSaved(null);
+      if (count) onDone();
+    }
+  };
+
+  return (
+    <>
+      <Button variant="secondary" loading={loading} onClick={load}>
+        Add 9K
+      </Button>
+      <Modal
+        open={open}
+        onClose={() => !busy && setOpen(false)}
+        title="Add 9K gold to products"
+        size="lg"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setOpen(false)} disabled={busy}>
+              Cancel
+            </Button>
+            <Button onClick={save} loading={busy} disabled={!chosen.length || wrong.length > 0}>
+              {busy ? `Saving… ${saved}` : `Add 9K to ${chosen.length} product${chosen.length === 1 ? '' : 's'}`}
+            </Button>
+          </>
+        }
+      >
+        <div className="form-stack" style={{ gap: 14 }}>
+          {plans.length ? (
+            <>
+              <p className="muted">
+                A new 9K version is added next to each 14K or 18K one, which stay as they are. The 9K weights are <strong>estimates</strong> (diamonds included, like your saved weights): correct them
+                here, and have the workshop confirm them before you sell. Prices use today’s rates from Pricing.
+              </p>
+              <div className="table-scroll">
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>Add</th>
+                      <th>Style</th>
+                      <th>Now</th>
+                      <th>New</th>
+                      <th>9K weight (g)</th>
+                      <th>9K price</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map(({ plan: { key, product, from }, result }) => (
+                      <tr key={key}>
+                        <td>
+                          <input type="checkbox" aria-label={`Add 9K to ${product.sku}`} checked={!off.includes(key)} disabled={busy} onChange={(e) => setOff((o) => (e.target.checked ? o.filter((k) => k !== key) : [...o, key]))} />
+                        </td>
+                        <td>{product.sku}</td>
+                        <td>
+                          {from.purityName} {from.metalWeight?.toFixed(2)} g · {formatInr(from.sellingPrice)}
+                        </td>
+                        <td>
+                          9K {from.metalColour === 'Yellow-White' ? 'Two-Tone Gold' : from.metalTypeName}
+                          {from.size ? ` · size ${from.size}` : ''}
+                        </td>
+                        <td>
+                          <input
+                            className="input"
+                            style={{ width: 100 }}
+                            type="number"
+                            min="0.01"
+                            step="0.01"
+                            aria-label={`9K weight of ${product.sku} in grams`}
+                            value={weights[key] ?? ''}
+                            disabled={busy}
+                            onChange={(e) => setWeights((w) => ({ ...w, [key]: e.target.value }))}
+                          />
+                        </td>
+                        <td>{result?.ok ? formatInr(result.price.total) : <span className="field-error">{result?.reason}</span>}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          ) : (
+            <p>Every 14K and 18K product already has a 9K version.</p>
+          )}
+          {notLower.length > 0 && (
+            <p className="field-error" role="alert">
+              The 9K price is not lower than the price now for: {notLower.map((r) => r.plan.product.sku).join(', ')}. Check the rates in Pricing and the weights first.
+            </p>
+          )}
+          {skipped.length > 0 && <p className="muted">Left out, no usable metal weight: {skipped.map((p) => p.sku).join(', ')}.</p>}
+          {problem && <p className="field-error" role="alert">{problem}</p>}
+        </div>
+      </Modal>
+    </>
+  );
+}

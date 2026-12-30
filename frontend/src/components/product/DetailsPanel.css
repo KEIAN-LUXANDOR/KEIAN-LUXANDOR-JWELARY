@@ -1,0 +1,16 @@
+/* STYLE OF: Product page: Product Details, Shipping & Returns, Warranty & Care (three lines and their side panel) */
+/* The panel itself (width, movement, title) is the one of Ring Size: RingSizePanel.css. */
+.details { border-top: 1px solid var(--c-line); }
+.details button { width: 100%; min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--c-line); transition: color var(--dur); }
+.details button:hover { color: var(--c-btn); }
+[dir='rtl'] .details .icon { transform: scaleX(-1); }
+
+.details__piece { display: flex; align-items: center; gap: 16px; margin: 22px 0 10px; }
+.details__piece .media { flex: none; width: 92px; background: var(--c-photo); }
+.details__piece p { font-size: var(--fs-h4); line-height: 1.3; }
+.details__text > p { line-height: 1.7; color: var(--c-text-soft); }
+/* the name on the left, the answer on the right, a thin line under each */
+.pdp__specs { display: grid; grid-template-columns: auto 1fr; margin: 0; }
+.pdp__specs dt, .pdp__specs dd { margin: 0; padding: 15px 0; border-bottom: 1px solid var(--c-line); }
+.pdp__specs dt { color: var(--c-muted); }
+.pdp__specs dd { padding-inline-start: 20px; text-align: end; }

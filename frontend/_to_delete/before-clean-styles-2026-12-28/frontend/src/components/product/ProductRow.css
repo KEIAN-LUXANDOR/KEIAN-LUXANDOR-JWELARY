@@ -1,0 +1,47 @@
+/* Home "Pieces We Love": large pieces on the photo grey, past both edges of the screen. */
+.prow { --prow-item: 22.5vw; --prow-pad: calc(var(--photo-gap) / 2); position: relative; }
+.prow__list {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.prow__list::-webkit-scrollbar { display: none; }
+/* fewer pieces than the screen is wide: keep them in the middle */
+.prow__item:first-child { margin-inline-start: auto; }
+.prow__item:last-child { margin-inline-end: auto; }
+.prow__item { flex: 0 0 var(--prow-item); scroll-snap-align: center; }
+.prow__link { display: block; padding: 0 var(--prow-pad) 8px; text-align: center; color: var(--c-ink); }
+.prow .media__art { width: 58%; max-width: none; }
+.prow__title, .prow__name { padding-inline: 8px; }
+.prow__title { margin-top: 26px; font-size: var(--fs-h4); /* "Lab-Grown Diamond Earrings" stays on one line */ line-height: 1.3; }
+.prow__link:hover .prow__title { color: var(--c-gold-text); }
+.prow__name { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; margin-top: 10px; font-size: var(--fs-sm); }
+.prow__price { margin-top: 22px; font-size: var(--fs-base); }
+.prow__arrow {
+  position: absolute;
+  top: calc((var(--prow-item) - 2 * var(--prow-pad)) * 0.625 - 24px); /* middle of the 4 : 5 photo */
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  background: color-mix(in srgb, var(--brand-white) 88%, transparent);
+  color: var(--c-ink);
+}
+.prow__arrow:disabled { visibility: hidden; }
+.prow__arrow--back { inset-inline-start: 12px; }
+.prow__arrow--next { inset-inline-end: 12px; }
+[dir='rtl'] .prow__arrow svg { transform: scaleX(-1); }
+
+@media (max-width: 1023px) { .prow { --prow-item: 42vw; } }
+@media (max-width: 767px) {
+  .prow { --prow-item: 66vw; }
+  .prow__title { margin-top: 18px; font-size: var(--fs-h4); letter-spacing: 0; }
+  .prow__name { gap: 0 10px; font-size: var(--fs-sm); }
+  .prow__price { margin-top: 14px; }
+  .prow__arrow { display: none; } /* swipe */
+}

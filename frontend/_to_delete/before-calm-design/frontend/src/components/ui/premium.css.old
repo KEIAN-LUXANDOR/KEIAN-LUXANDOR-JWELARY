@@ -1,0 +1,49 @@
+/* ── Premium client style (account pages, bag, checkout) ────────────────────
+   White boxes with a thin line, inputs with icons. Our colours only (tokens.css), Ibarra Real Nova + Jost. */
+.k-premium { background: var(--c-bg); }
+.k-card {
+  background: var(--brand-white);
+  border: 1px solid var(--c-line);
+  border-radius: 0;
+}
+.k-trust { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 24px; font-size: var(--fs-xs); color: var(--c-muted); }
+.k-trust li { display: inline-flex; align-items: center; gap: 7px; }
+.k-trust .icon { color: var(--c-gold); }
+
+/* Rounded inputs and buttons inside premium pages */
+.k-premium .input { height: 50px; border-radius: 0; background: var(--brand-white); transition: border-color var(--dur), box-shadow var(--dur); }
+.k-premium .input:focus { border-color: var(--c-gold); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-gold) 16%, transparent); }
+.k-premium .input::placeholder { color: color-mix(in srgb, var(--c-muted) 70%, transparent); }
+.k-premium .field label { text-transform: none; letter-spacing: 0.01em; font-size: var(--fs-sm); font-weight: 500; color: var(--c-ink); }
+.k-premium .btn { min-height: 52px; }
+.k-premium .form-alert, .k-premium .form-notice { border-radius: 0; }
+
+/* Input with an icon on the left (and an optional button on the right) */
+.icon-input { position: relative; }
+.icon-input > .icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--c-gold-text); pointer-events: none; }
+.icon-input .input { width: 100%; padding-left: 46px; }
+.icon-input__action { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; color: var(--c-muted); }
+.icon-input__action:hover { color: var(--c-btn); background: var(--c-sand); }
+.icon-input--action .input { padding-right: 52px; }
+.label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.label-row a { font-size: var(--fs-sm); color: var(--c-gold-text); }
+.label-row a:hover { color: var(--c-btn); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Page top used by bag and checkout */
+.k-page-head { display: grid; justify-items: center; gap: 10px; text-align: center; padding-block: clamp(40px, 5vw, 64px) clamp(24px, 3vw, 36px); }
+.k-page-head__title { font-size: var(--fs-h1); font-weight: 400; }
+.k-page-head__text { font-size: var(--fs-base); color: var(--c-text-soft); }
+
+/* Steps 1-2-3 (checkout) */
+.k-steps { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; font-size: var(--fs-xs); font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--c-muted); }
+.k-steps li { display: inline-flex; align-items: center; gap: 8px; }
+.k-steps li + li::before { content: ''; width: 28px; height: 1px; background: var(--c-line); margin-right: 8px; }
+.k-steps .is-current { color: var(--c-btn); }
+.k-steps .is-done { color: var(--c-gold-text); }
+.k-steps__n { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; border: 1px solid currentColor; font-size: var(--fs-2xs); letter-spacing: 0; }
+.k-steps .is-current .k-steps__n { background: var(--c-btn); border-color: var(--c-btn); color: var(--c-on-dark); }
+
+@media (max-width: 599px) {
+  .k-steps { flex-wrap: nowrap; gap: 4px; font-size: var(--fs-2xs); letter-spacing: 0.02em; }
+  .k-steps li + li::before { width: 8px; margin-right: 2px; }
+}

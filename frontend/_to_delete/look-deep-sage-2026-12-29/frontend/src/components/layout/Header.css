@@ -1,0 +1,150 @@
+/* STYLE OF: Top of every page: announcement line, logo, search, icons, MAIN MENU names */
+/* Utility: responsive visibility */
+@media (max-width: 1023px) { .hide-mobile { display: none !important; } }
+@media (min-width: 1024px) { .hide-desktop { display: none !important; } }
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  background: var(--c-bg);
+  transition: box-shadow var(--dur) var(--ease);
+}
+.header.is-scrolled { box-shadow: 0 6px 24px -18px rgba(0, 0, 0, 0.4); }
+
+.header__top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 72px;                      /* ← header height */
+}
+.header__left, .header__right { display: flex; align-items: center; gap: 4px; }
+.header__left { gap: 22px; }
+.header__right { justify-content: flex-end; }
+@media (max-width: 1023px) {
+  .header__top { height: 60px; }     /* ← header height on mobile */
+  .header__left { gap: 4px; }
+}
+
+.header__icon-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  transition: color var(--dur);
+}
+.header__icon-btn:hover { color: var(--c-gold-dark); }
+.header__badge {
+  position: absolute;
+  top: 5px;
+  right: 3px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: var(--c-btn);
+  color: var(--c-on-dark);
+  font-size: var(--fs-2xs);
+  line-height: 17px;
+  text-align: center;
+}
+
+/* Primary nav */
+.header__nav-wrap { position: relative; }
+/* MENU WIDTH: how much of the screen the main menu takes, in %. Change only this number (55 to 75). */
+.header__nav { --menu-width: 65; }
+.header__nav > ul {
+  display: flex;
+  justify-content: center;
+  gap: clamp(18px, calc((var(--menu-width) * 1vw - 693px) / 6), 60px);
+}
+.header__nav-link {
+  position: relative;
+  display: block;
+  padding: 14px 0 18px;
+  font-family: var(--f-serif);
+  font-size: 0.84rem;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+.header__nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  height: 1px;
+  background: var(--c-gold);
+  transform: scaleX(0);
+  transition: transform var(--dur) var(--ease);
+}
+.header__nav-link:hover::after,
+.header__nav-link.is-active::after { transform: scaleX(1); }
+
+@keyframes fade-in { from { opacity: 0; } }
+
+/* ── Image logo (sizes) ── */
+.logo-img { display: block; height: 42px; width: auto; }   /* header, desktop */
+@media (max-width: 1023px) {
+  .logo-img { height: 32px; }                              /* header, phone */
+}
+
+/* ── See-through header over the home hero (desktop and phone) ──
+   Turns white while the cursor is over it, a menu is open, or something inside has keyboard focus
+   (:focus-visible, so a mouse click on the logo or a link doesn't keep it white). */
+@media screen {
+  .header { transition: background var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+  .header.is-transparent:not(:hover):not(:has(:focus-visible)) {
+    background: transparent;
+    color: var(--c-on-dark);
+  }
+  .header.is-transparent:not(:hover):not(:has(:focus-visible)) .header__nav-link,
+  .header.is-transparent:not(:hover):not(:has(:focus-visible)) .header__icon-btn,
+  .header.is-transparent:not(:hover):not(:has(:focus-visible)) .header__search { color: var(--c-on-dark); text-shadow: 0 0 10px rgba(33, 39, 31, 0.65), 0 1px 3px rgba(33, 39, 31, 0.45); }
+  .header.is-transparent:not(:hover):not(:has(:focus-visible)) .header__nav-link::after { background: var(--c-bg); }
+  .header.is-transparent:not(:hover):not(:has(:focus-visible)) .logo-img { filter: brightness(0) invert(1); }   /* black logo → white */
+  .header.is-transparent:not(:hover):not(:has(:focus-visible)) .header__badge { background: var(--c-bg); color: var(--c-ink); }
+  .logo-img { transition: filter var(--dur) var(--ease); }
+}
+
+/* Search field look (desktop, left of the logo): opens the search overlay */
+.header__search {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: min(240px, 100%);
+  padding: 6px 0;
+  border-bottom: 1px solid currentColor;
+  font-size: var(--fs-sm);
+  color: var(--c-ink);
+  text-align: left;
+}
+.header__search span { opacity: 0.85; }
+.header__search:hover span { opacity: 1; }
+
+/* ── Announcement bar above the header ── */
+.announce { background: var(--c-cream); border-bottom: 1px solid var(--c-cream); font-size: var(--fs-xs); color: var(--c-ink); }
+.announce__inner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; min-height: 38px; }
+.announce__links { display: flex; gap: 24px; }
+.announce__links a, .announce__links button { font-size: inherit; transition: color var(--dur); }
+.announce__links a:hover, .announce__links button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.announce__message { text-align: center; letter-spacing: 0.02em; }
+@media (max-width: 1023px) {
+  .announce__inner { grid-template-columns: 1fr; min-height: 34px; }
+  .announce { font-size: var(--fs-xs); }
+}
+
+/* A little breathing room above the logo/top row (desktop) */
+@media (min-width: 1024px) {
+  .header__top { height: auto; min-height: 72px; padding-top: 18px; }
+}
+
+/* Keyboard: small arrow after a menu name, visible only when reached with Tab. It opens the menu. */
+.header__nav > ul > li { display: flex; align-items: center; }
+.header__nav-open { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin-left: -1px; }
+.header__nav-open:focus-visible, .header__nav-open[aria-expanded='true']:focus { width: 24px; height: 24px; display: grid; place-items: center; clip-path: none; margin: 0 -24px 0 0; }
+
+@media (max-width: 767px) { .announce a { min-height: 44px; display: inline-flex; align-items: center; } } /* easy to tap */

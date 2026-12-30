@@ -1,0 +1,16 @@
+/* STYLE OF: Help Me Choose: three questions and the best rings */
+.modal__panel--lg:has(.finder) { max-width: 1000px; text-align: start; }
+.finder { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+.finder fieldset { margin: 0; padding: 14px 0; border: 0; border-bottom: 1px solid var(--c-line); }
+.finder legend { float: inline-start; width: 100%; padding: 0; font-size: var(--fs-h4); }
+.finder fieldset > div { clear: both; display: flex; flex-wrap: wrap; gap: 2px 24px; }
+.finder fieldset button { min-height: 44px; }
+.finder fieldset span { padding-bottom: 3px; border-bottom: 1px solid transparent; transition: border-color var(--dur); }
+.finder fieldset button:hover span { border-color: var(--c-line); }
+.finder fieldset [aria-pressed='true'] span { border-color: var(--c-ink); }
+.finder__rings { display: grid; grid-template-columns: 1fr 1fr; gap: var(--photo-gap); align-content: start; padding-top: 14px; min-height: 340px; }
+.finder__rings > p { grid-column: 1 / -1; }
+.finder__rings .media { margin-bottom: 12px; background: var(--c-photo); }
+.finder__rings h3 { font-size: var(--fs-base); line-height: 1.35; }
+.finder__rings ul { font-size: var(--fs-sm); }
+@media (max-width: 767px) { .finder { grid-template-columns: 1fr; gap: 8px; } }

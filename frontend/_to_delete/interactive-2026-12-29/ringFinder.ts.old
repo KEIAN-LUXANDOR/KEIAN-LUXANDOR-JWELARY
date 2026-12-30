@@ -1,0 +1,32 @@
+// Help Me Choose: which rings fit the answers best. The questions are in src/config/ringFinder.ts.
+import { RING_FINDER, type FinderAnswer } from '@/config/ringFinder';
+import type { Product } from '@/lib/types/product';
+
+export type FinderChoice = Partial<Record<(typeof RING_FINDER)[number]['id'], string>>;
+export interface FinderResult {
+  product: Product;
+  why: string[];
+}
+
+const fits = (p: Product, a: FinderAnswer): boolean => {
+  if (a.under !== undefined) return p.price < a.under;
+  const has = (tags: string[] = []) => tags.some((t) => p.tags?.includes(t));
+  return has(a.tags) && !has(a.not);
+};
+
+/** The two best rings, best first. Rings that fit nothing are left out; with the same points the newest comes first. */
+export function findRings(rings: Product[], choice: FinderChoice): FinderResult[] {
+  const asked = RING_FINDER.flatMap((q) => {
+    const answer = q.answers.find((a) => a.id === choice[q.id]);
+    return answer ? [{ answer, points: q.points }] : [];
+  });
+  return rings
+    .map((product) => {
+      const good = asked.filter(({ answer }) => fits(product, answer));
+      return { product, points: good.reduce((n, g) => n + g.points, 0), why: good.flatMap(({ answer }) => answer.why ?? []) };
+    })
+    .filter((r) => r.points > 0 || (asked.length > 0 && asked.every(({ answer }) => !answer.why)))
+    .sort((a, b) => b.points - a.points)
+    .slice(0, 2)
+    .map(({ product, why }) => ({ product, why }));
+}

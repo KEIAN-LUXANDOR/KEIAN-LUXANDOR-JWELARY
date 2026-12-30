@@ -1,0 +1,45 @@
+import type { CSSProperties } from 'react';
+import Link from 'next/link';
+import HoverPhoto from '@/components/product/HoverPhoto';
+import { formatPrice } from '@/lib/formatPrice';
+import { metalLabel, metalsOf, otherPhoto, priceFrom, productHref, purityOf } from '@/lib/catalog/product';
+import type { Product } from '@/lib/types/product';
+import './LovedPieces.css';
+
+/** "18K White Gold Lab-Grown Diamond Ring (2.38 ct. tw.)" → "Lab-Grown Diamond Ring": the metal stands next to the price. */
+const shortName = (p: Product): string => {
+  const metal = metalsOf(p).find((m) => p.name.includes(m)) ?? '';
+  return p.name.replace(metal, '').replace(/\s*\([\d.]+ ct\. tw\.\)/, '').trim() || p.name;
+};
+
+/**
+ * Home "Pieces We Love". 5 pieces or more: the first one big, four small beside it, the rest 4 in a row (2 on phones);
+ * the box at the end takes the places that are left. Fewer than 5: 3 in a row (2 on phones).
+ */
+export default function LovedPieces({ products }: { products: Product[] }) {
+  const lead = products.length >= 5;
+  const free = 4 - ((products.length - 1) % 4);   // empty places in the last row; a full row = the box gets a row of its own
+  return (
+    <ul className={`pieces ${lead ? 'pieces--lead' : ''}`} aria-label="Pieces We Love">
+      {products.map((p) => (
+        <li key={p.id}>
+          <Link href={productHref(p)} className="pieces__link">
+            <HoverPhoto src={p.image} other={otherPhoto(p)} tone={p.tone} label={p.type} />
+            <h3 className="pieces__name">{shortName(p)}</h3>
+            <p className="pieces__price">
+              <span>{`${priceFrom(p, p.metal).varies ? 'From ' : ''}${formatPrice(p.price)}`}</span>{' '}
+              <span>{/^\d+K\b/.test(p.metal) ? `in ${purityOf(p.metal)} gold` : metalLabel(p.metal)}</span>
+            </p>
+          </Link>
+        </li>
+      ))}
+      {(lead || products.length % 3 === 2) && (
+        <li className={`pieces__idea ${lead && products.length % 2 === 1 ? 'pieces__idea--row' : ''}`} style={{ '--free': free } as CSSProperties}>
+          <h3>Something else in mind?</h3>
+          <p>Tell us your idea and we will help you choose.</p>
+          <Link href="/contact" className="k-arrow">Talk to Us</Link>
+        </li>
+      )}
+    </ul>
+  );
+}

@@ -1,52 +1,58 @@
 # Keian Luxandor — Jewellery E-commerce
 
-```
+Online store for Keian Luxandor fine jewellery: a customer website, a staff admin panel, a backend API and a database.
+
+```text
 KEIAN-LUXANDOR/
-├── frontend/
-│   └── customer-website/   Next.js + TypeScript app: the shop customers see AND the staff admin panel (/admin)
-│
-├── backend/                Spring Boot REST API (not started)
-├── database/               PostgreSQL in Docker: schema.sql, seed-data.sql, imports/
-└── docs/                   project documents — update them as each stage is built
+├── frontend/   Next.js + TypeScript: the shop customers see AND the staff admin panel (/admin)
+├── backend/    Spring Boot (Java 21) REST API — products built; sign-in, orders, payments to come
+├── database/   PostgreSQL 17 in Docker: schema.sql, updates/, seed-data.sql, imports/
+└── docs/       Project documentation — start at docs/README.md
 ```
 
-Start with `docs/01-project-overview/project-overview.md` (progress and open decisions).
+**Progress and open decisions:** [`docs/01-project-overview/project-overview.md`](docs/01-project-overview/project-overview.md)
 
-## Run the website and admin panel
+## Run it on your PC
 
-```
-cd frontend/customer-website
-npm install      # first time only (and after pulling new packages)
-npm run dev      # shop: http://localhost:5173    admin: http://localhost:5173/admin
-```
+Open three terminals (or use STS for the backend).
 
-Admin demo sign-in: `admin@keianluxandor.com` / `keian-admin` (for testing only).
-Shortcuts from this top folder: `npm run dev`, `npm run build`, `npm run preview`, `npm test`.
-Details, folders and the backend endpoints are in `frontend/customer-website/README.md`.
+**1. Database** — open Docker Desktop first:
 
-## Run the database
-
-```
+```powershell
 cd database
 docker compose up -d
 ```
 
-First time: create the tables and starting data — see `docs/03-database/database-architecture.md`.
+First time on a new PC: create the tables and starting data — see [new, empty database](docs/03-database/database-architecture.md#new-empty-database-first-time-on-a-new-pc).
+
+**2. Backend** — in STS: right-click `backend/src/main/java/com/keianluxandor/backend/BackendApplication.java` → **Run As › Spring Boot App**. Check: http://localhost:8080/api/products
+
+**3. Website + admin panel:**
+
+```powershell
+npm run install-frontend   # first time only (and after new packages are added)
+npm run dev                # shop: http://localhost:5173   admin: http://localhost:5173/admin
+```
+
+Shortcuts from this top folder: `npm run dev`, `npm run build`, `npm run preview`, `npm test`, `npm run install-frontend`.
+Admin demo sign-in: `admin@keianluxandor.com` / `keian-admin` (demo only, on your PC).
+
+Full steps: [`docs/07-deployment/deployment-guide.md`](docs/07-deployment/deployment-guide.md).
 
 ## How the parts connect
 
-- The **backend** runs on port 8080 and answers `/api/...` requests (to build: products, accounts, orders, payments).
-- The **customer website** forwards every `/api/...` call to the backend (`BACKEND_URL`, default `http://localhost:8080`).
-  The endpoints it expects are listed in `frontend/customer-website/README.md`.
-- The **admin panel** lives in the same app at `/admin` (its code is in the `admin` folders inside
-  `frontend/customer-website/src`). Until the backend has admin endpoints it uses demo data saved in the
-  browser; set `NEXT_PUBLIC_ADMIN_API=true` to switch it to the backend's `/api/admin/...` endpoints
-  (protected by staff roles).
+- The **website** forwards every `/api/...` request to the backend (`BACKEND_URL`, default `http://localhost:8080`). Shop product pages already use it.
+- The **backend** (port 8080) reads and writes PostgreSQL. Endpoints: [`docs/04-api/api-documentation.md`](docs/04-api/api-documentation.md).
+- The **admin panel** is in the same app at `/admin`. It still uses demo data in the browser; `NEXT_PUBLIC_ADMIN_API=true` switches it to the backend once its endpoints and security exist.
+
+> The admin API (`/api/admin/...`) has no sign-in check yet. Never put it online before security is built.
 
 ## Saving your work to GitHub
 
-```
+```powershell
 git add .
 git commit -m "describe your change"
 git push
 ```
+
+Then open a pull request into `main`. Update the matching document in `docs/` in the same commit.

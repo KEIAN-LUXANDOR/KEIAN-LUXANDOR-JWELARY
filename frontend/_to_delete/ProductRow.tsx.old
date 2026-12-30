@@ -1,0 +1,94 @@
+'use client';
+
+import Link from 'next/link';
+import { useLayoutEffect, useRef, useState } from 'react';
+import Icon from '@/components/ui/Icon';
+import Media from '@/components/ui/Media';
+import { formatPrice } from '@/lib/formatPrice';
+import type { Product } from '@/lib/types/product';
+import { metalLabel, metalsOf, priceFrom, productHref } from '@/lib/catalog/product';
+import './ProductRow.css';
+
+/** "18K White Gold Lab-Grown Diamond Ring (2.38 ct. tw.)" → title "Lab-Grown Diamond Ring" + "18K White Gold" + "2.38 ct. tw." */
+export function rowText(product: Product): { title: string; metal: string; carats?: string } {
+  const carats = product.name.match(/\(([\d.]+ ct\. tw\.)\)/)?.[1] ?? (product.caratWeight ? `${product.caratWeight.toFixed(2)} ct. tw.` : undefined);
+  const inName = metalsOf(product).find((m) => product.name.includes(m)) ?? '';
+  const title = product.name.replace(inName, '').replace(/\s*\([\d.]+ ct\. tw\.\)/, '').trim();
+  return { title: title || product.name, metal: metalLabel(product.metal), carats };
+}
+
+/**
+ * One wide row of large pieces on the photo grey. The row runs past both edges of the screen:
+ * swipe, scroll sideways or use the thin arrows. It never moves by itself.
+ */
+export default function ProductRow({ products, label }: { products: Product[]; label: string }) {
+  const row = useRef<HTMLUListElement>(null);
+  const [ends, setEnds] = useState({ start: true, end: true });
+
+  const look = () => {
+    const el = row.current;
+    if (!el) return;
+    const at = Math.abs(el.scrollLeft); // negative in right-to-left languages
+    setEnds({ start: at < 4, end: at + el.clientWidth > el.scrollWidth - 4 });
+  };
+
+  // Start with a piece in the middle, so the next ones show at both sides.
+  const ids = products.map((p) => p.id).join();
+  useLayoutEffect(() => {
+    const el = row.current;
+    if (!el) return undefined;
+    const middle = el.children[Math.min(2, Math.floor((el.children.length - 1) / 2))];
+    if (middle) {
+      const [a, b] = [middle.getBoundingClientRect(), el.getBoundingClientRect()];
+      el.scrollLeft += a.left + a.width / 2 - (b.left + b.width / 2);
+    }
+    look();
+    window.addEventListener('resize', look);
+    return () => window.removeEventListener('resize', look);
+  }, [ids]);
+
+  const move = (step: 1 | -1) => {
+    const el = row.current;
+    const width = el?.children[0]?.getBoundingClientRect().width ?? 0;
+    if (!el) return;
+    const rtl = getComputedStyle(el).direction === 'rtl' ? -1 : 1;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollBy({ left: step * rtl * width * Math.max(1, Math.floor(el.clientWidth / width) - 1), behavior: calm ? 'auto' : 'smooth' });
+  };
+
+  return (
+    <div className="prow">
+      <ul className="prow__list" ref={row} onScroll={look} aria-label={label}>
+        {products.map((p) => {
+          const { title, metal, carats } = rowText(p);
+          return (
+            <li key={p.id} className="prow__item">
+              <Link href={productHref(p)} className="prow__link">
+                <Media src={p.image} tone={p.tone} label={p.type} alt="" ratio="4 / 5" />
+                <h3 className="prow__title">{title}</h3>
+                <p className="prow__name">
+                  <span>{metal}</span>
+                  {carats && <span>{carats}</span>}
+                </p>
+                <p className="prow__price">
+                  {priceFrom(p, p.metal).varies ? 'From ' : ''}
+                  {formatPrice(p.price)}
+                </p>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      {!(ends.start && ends.end) && (
+        <>
+          <button type="button" className="prow__arrow prow__arrow--back" onClick={() => move(-1)} disabled={ends.start} aria-label="Previous pieces">
+            <Icon name="chevronLeft" size={22} />
+          </button>
+          <button type="button" className="prow__arrow prow__arrow--next" onClick={() => move(1)} disabled={ends.end} aria-label="More pieces">
+            <Icon name="chevronRight" size={22} />
+          </button>
+        </>
+      )}
+    </div>
+  );
+}

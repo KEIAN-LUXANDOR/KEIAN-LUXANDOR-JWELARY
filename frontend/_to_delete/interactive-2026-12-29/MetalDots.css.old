@@ -1,0 +1,7 @@
+/* STYLE OF: Gold color dots to click (lists of pieces and Quick Look) */
+.mdots { display: flex; margin-inline: -9px; }
+.mdots button { width: 36px; height: 40px; display: grid; place-items: center; }
+.mdots span { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand-text) 14%, transparent); outline: 1px solid transparent; outline-offset: 3px; transition: outline-color var(--dur); }
+.mdots button:hover span { outline-color: var(--c-line); }
+.mdots button[aria-pressed='true'] span { outline-color: var(--c-ink); }
+@media (max-width: 767px) { .mdots button { height: 44px; } }

@@ -1,0 +1,60 @@
+'use client';
+
+import Link from 'next/link';
+import { useState } from 'react';
+import Media from '@/components/ui/Media';
+import Modal from '@/components/ui/Modal';
+import { RING_FINDER } from '@/config/ringFinder';
+import { getProducts } from '@/lib/api/products';
+import { findRings, type FinderChoice } from '@/lib/catalog/ringFinder';
+import { productHref } from '@/lib/catalog/product';
+import { formatPrice } from '@/lib/formatPrice';
+import useFetch from '@/lib/hooks/useFetch';
+import './RingFinder.css';
+
+function Finder() {
+  const { data: rings, error } = useFetch(() => getProducts({ tag: 'rings' }), 'rings');
+  const [choice, setChoice] = useState<FinderChoice>({});
+  const asked = Object.keys(choice).length > 0;
+  const found = rings ? findRings(rings, choice) : [];
+  return (
+    <div className="finder">
+      <div>
+        {RING_FINDER.map((q) => (
+          <fieldset key={q.id}>
+            <legend>{q.title}</legend>
+            <div>
+              {q.answers.map((a) => (
+                <button key={a.id} type="button" aria-pressed={choice[q.id] === a.id} onClick={() => setChoice((c) => ({ ...c, [q.id]: a.id }))}><span>{a.label}</span></button>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+      </div>
+      <div className="finder__rings" aria-live="polite">
+        {!asked && <p className="muted">Click your answers. The best rings show here.</p>}
+        {asked && error && <p className="muted">Please try again in a moment.</p>}
+        {asked && rings && found.length === 0 && <p className="muted">No ring fits these answers yet. Try another answer.</p>}
+        {asked && found.map(({ product, why }) => (
+          <Link key={product.id} href={productHref(product)}>
+            <Media src={product.image} alt="" tone={product.tone} label={product.type} ratio="1 / 1" />
+            <h3>{product.name}</h3>
+            <p>{formatPrice(product.price)}</p>
+            <ul className="muted">{why.map((w) => <li key={w}>{w}</li>)}</ul>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** "Help Me Choose" under the page title: three questions, and the two best rings show at once. */
+export default function RingFinder() {
+  const [isOpen, setOpen] = useState(false);
+  return (
+    <>
+      <p><button type="button" className="k-link" aria-haspopup="dialog" onClick={() => setOpen(true)}>Help Me Choose</button></p>
+      <Modal isOpen={isOpen} onClose={() => setOpen(false)} title="Help Me Choose" size="lg"><Finder /></Modal>
+    </>
+  );
+}

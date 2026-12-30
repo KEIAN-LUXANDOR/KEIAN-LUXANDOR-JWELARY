@@ -1,0 +1,8 @@
+/* STYLE OF: Lists of pieces: the second photo while the mouse is on a piece */
+.hphoto { position: relative; }
+.media.hphoto__other { position: absolute; inset: 0; opacity: 0; transition: opacity 0.35s ease; }
+@media (hover: hover) {
+  .hphoto:hover .hphoto__other { opacity: 1; }
+  @starting-style { .hphoto:hover .hphoto__other { opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) { .media.hphoto__other { transition: none; } }

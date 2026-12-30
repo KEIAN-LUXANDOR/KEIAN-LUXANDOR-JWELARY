@@ -1,0 +1,32 @@
+/* STYLE OF: Language and currency box, and small fixes for other languages */
+/* Language and shopping region (header, phone menu). Square like the rest of the website. */
+.region { position: relative; margin-inline-end: 6px; }
+.region__btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 2px; border-bottom: 1px solid var(--c-line); font-size: var(--fs-xs); font-weight: 500; letter-spacing: 0.04em; white-space: nowrap; transition: border-color var(--dur), color var(--dur); }
+.region__btn:hover, .region__btn[aria-expanded='true'] { border-color: var(--c-gold); }
+.header.is-transparent:not(:hover):not(:has(:focus-visible)) .region__btn { border-color: color-mix(in srgb, var(--c-on-dark) 45%, transparent); }
+.region__panel { position: absolute; z-index: 5; top: calc(100% + 10px); inset-inline-end: 0; width: 320px; display: grid; gap: 18px; padding: 22px; background: var(--brand-white); color: var(--c-ink); border: 1px solid var(--c-line); box-shadow: var(--k-shadow); animation: fade-in 0.2s; }
+.region__panel .field label, .region__inline .field label { color: var(--c-muted); }
+.region__inline { display: grid; gap: 16px; padding: 20px 0; }
+
+/* While another language loads, the English page is not shown (at most 1.5 seconds). */
+html.is-translating body { animation: kl-wait 1.5s step-end; }
+@keyframes kl-wait { from { visibility: hidden; } to { visibility: visible; } }
+
+/* Arabic letters are joined: no space between them. Other scripts: only a little. */
+html[lang='ar'] body, html[lang='ar'] body * { letter-spacing: 0 !important; }
+html[lang='zh-CN'] body *, html[lang='ja'] body * { letter-spacing: 0.03em !important; }
+/* Longer words than English: labels may wrap. */
+html:not([lang='en']) body .btn { white-space: normal; padding-block: 8px; line-height: 1.35; }
+@media (min-width: 1024px) { html:not([lang='en']) .header__nav-link { letter-spacing: 0.04em; white-space: nowrap; } }
+
+/* Right to left (Arabic) */
+[dir='rtl'] .hero--wide .hero__photo img { object-position: 75% 45%; }
+[dir='rtl'] .pcard__info, [dir='rtl'] .footer__links a, [dir='rtl'] .footer__links button, [dir='rtl'] .contact__way { text-align: right; }
+[dir='rtl'] .k-arrow .icon, [dir='rtl'] .categories__label .icon, [dir='rtl'] .drawer__item .icon { transform: scaleX(-1); }
+[dir='rtl'] .pdp__media { direction: ltr; }
+[dir='rtl'] .footer__nl-form .input { border: 1px solid var(--brand-sage-dark); border-left: 0; }
+@media (min-width: 768px) {
+  [dir='rtl'] .hero--wide .hero__content { justify-self: start; text-align: right; }
+  [dir='rtl'] .hero--wide .hero__photo::after { background: linear-gradient(to bottom, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 22%), linear-gradient(to left, rgba(30, 43, 74, 0.92) 0%, rgba(30, 43, 74, 0.8) 32%, rgba(30, 43, 74, 0.25) 55%, rgba(30, 43, 74, 0) 66%); }
+  [dir='rtl'] .hero--wide .hero__photo img { transform: scaleX(-1); }
+}

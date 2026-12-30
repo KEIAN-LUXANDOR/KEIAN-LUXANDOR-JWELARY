@@ -1,0 +1,81 @@
+'use client';
+
+import Link from 'next/link';
+import { useRef, useState } from 'react';
+import Media from '@/components/ui/Media';
+import Modal from '@/components/ui/Modal';
+import { useUI } from '@/components/providers/UIProvider';
+import { useCart } from '@/components/cart/useCart';
+import { formatPrice } from '@/lib/formatPrice';
+import type { Product } from '@/lib/types/product';
+import { chosenPiece, colorOf, colorsOf, inMetal, isRing, metalInColor, metalLabel, metalsOf, priceFrom, productHref, purityOf, sizesFor } from '@/lib/catalog/product';
+import { sizeText } from '@/lib/catalog/ringSize';
+import MetalDots from './MetalDots';
+import './QuickLook.css';
+
+/** Choose the gold and size and add the piece to the bag without leaving the list. */
+export default function QuickLook({ product, startMetal, onClose }: { product: Product; startMetal: string; onClose: () => void }) {
+  const { addToCart } = useCart();
+  const { open } = useUI();
+  const [metal, setMetal] = useState(startMetal);
+  const [size, setSize] = useState('');
+  const [missing, setMissing] = useState(false);
+  const sizeBox = useRef<HTMLSelectElement>(null);
+
+  const metals = metalsOf(product);
+  const colors = colorsOf(metals);
+  const karats = colors.find((c) => c.color === colorOf(metal))?.metals ?? [];
+  const sizes = sizesFor(product, metal);
+  const from = sizes.length > 0 && !size && priceFrom(product, metal).varies;
+  const piece = chosenPiece(product, metal, size || null);
+
+  const chooseMetal = (next: string) => {
+    setMetal(next);
+    if (size && !sizesFor(product, next).includes(size)) setSize('');
+  };
+  const add = () => {
+    if (sizes.length > 0 && !size) {
+      setMissing(true);
+      sizeBox.current?.focus();
+      return;
+    }
+    addToCart(piece, 1, size || null);
+    onClose();
+    open('bag');
+  };
+
+  return (
+    <Modal isOpen onClose={onClose} label="Quick Look" size="lg">
+      <div className="qlook">
+        <Media src={piece.image} alt={piece.name} tone={product.tone} label={product.type} ratio="1 / 1" eager />
+        <div className="qlook__info">
+          <h2>{piece.name}</h2>
+          <p className="qlook__price">
+            {from && <small>From </small>}
+            <span>{formatPrice(from ? priceFrom(product, metal).price : piece.price)}</span> <span className="muted">{metalLabel(metal)}</span>
+          </p>
+          {colors.length > 1 && <MetalDots colors={colors.map((c) => c.color)} chosen={colorOf(metal)} onChoose={(color) => chooseMetal(metalInColor(metals, color, metal) ?? metal)} />}
+          {karats.length > 1 && (
+            <div className="qlook__karats">
+              {karats.map((m) => (
+                <button key={m} type="button" className={m === metal ? 'is-active' : ''} aria-pressed={m === metal} aria-label={metalLabel(m)} onClick={() => chooseMetal(m)}>{purityOf(m)}</button>
+              ))}
+            </div>
+          )}
+          {sizes.length > 0 && (
+            <div className="field qlook__size">
+              <label htmlFor={`ql-size-${product.id}`}>{isRing(product) ? 'Ring Size (US)' : 'Size'}</label>
+              <select ref={sizeBox} id={`ql-size-${product.id}`} className="input" value={size} aria-invalid={missing && !size} onChange={(e) => setSize(e.target.value)}>
+                <option value="">Select your size</option>
+                {sizes.map((s) => <option key={s} value={s}>{sizeText(s)}</option>)}
+              </select>
+              {missing && !size && <p className="field-error" role="alert">Please choose your size.</p>}
+            </div>
+          )}
+          <button type="button" className="btn btn--block" onClick={add}>Add to Bag</button>
+          <Link href={productHref(inMetal(product, [metal]))} className="k-link">See All Details</Link>
+        </div>
+      </div>
+    </Modal>
+  );
+}
